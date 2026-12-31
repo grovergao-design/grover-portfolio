@@ -97,7 +97,6 @@ footer{bottom:5vh;left:auto;align-items:flex-end}
 #set1 button>span{padding-right:5px}
 @media(max-width:500px){#set1 ol{padding-left:8px}#set1 button{gap:5px;font-size:13px}#set1 [lang=en]{font-size:12px}}
 #set1 button{text-align:left}#set1 button:disabled{color:#757b73;cursor:default}#set1 [aria-current=true] small{color:#224927;font-weight:600;text-decoration:underline}
-#now{position:absolute;top:6%;left:6%;right:6%;text-align:center;font-size:14px;letter-spacing:.1em;color:white;text-shadow:0 1px 5px #233425}
 </style>
 <aside>
 <div class="mast"><svg class="word" role="img" aria-label="Grover Gao" viewBox="0 0 253 43" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" fill="none"><path transform="translate(2)" d="M27 6 A15 15 0 1 0 31 17 H19"/><path transform="translate(40)" d="M1 32V12M1 22Q1 12 11 12"/><path transform="translate(56)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0"/><path transform="translate(83)" d="M0 12L10 32 20 12"/><path transform="translate(109)" d="M5 29L18 15A10 10 0 1 0 20 26"/><path transform="translate(136)" d="M1 32V12M1 22Q1 12 11 12"/><path transform="translate(165)" d="M27 6 A15 15 0 1 0 31 17 H19"/><path transform="translate(203)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0V32"/><path transform="translate(230)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0"/></svg><div class="player">
@@ -134,7 +133,7 @@ footer{bottom:5vh;left:auto;align-items:flex-end}
 <main>
 <canvas aria-hidden="true"></canvas>
 
-<div id="now" aria-live="polite"></div><button id="play" aria-label="播放"><svg viewBox="0 0 24 28" fill="currentColor"><path d="M2 2L23 14 2 26Z"/></svg><span>PLAY</span></button>
+<button id="play" aria-label="播放"><svg viewBox="0 0 24 28" fill="currentColor"><path d="M2 2L23 14 2 26Z"/></svg><span>PLAY</span></button>
 <div role="status"></div>
 <footer><div class="sound"><button id="mute" aria-label="靜音"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.12" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11H8L14 6V22L8 17H3Z"/><path id="waves" d="M18 10a6 6 0 0 1 0 8M21 7a10 10 0 0 1 0 14"/><path id="silent" opacity="0" d="M18 11L24 17M18 17L24 11"/></svg></button><input id="volume" aria-orientation="vertical" type="range" aria-label="音量" min="0" max="1" step=".01" value="1"></div></footer>
 <audio preload="metadata" src="./grow-thickly.mp3"></audio>
@@ -271,7 +270,6 @@ function choose(btn){
   currentSong=btn
   btn.setAttribute('aria-current','true')
   const name=btn.querySelector('span').firstChild.textContent
-  $('now').textContent=btn===$('song')?'':btn.querySelector('small').textContent+'  '+name
   document.title=name+' — Grover Gao'
   audio.src=btn.dataset.src
   seek.value=0
