@@ -55,8 +55,8 @@ aside{z-index:4}
 .shown .active .track{opacity:1;transform:none;transition:opacity .4s var(--delay),transform .55s var(--ease) var(--delay)}
 .track span{transition:transform .4s var(--ease)}
 button.track:is(:hover,:focus-visible) span{transform:translateX(5px)}
-.track small{font-size:11px;color:#606860}
-#duration{margin-left:auto}
+
+
 p.track{font-size:13px;color:#70786e}
 #shade{position:absolute;inset:0 0 0 var(--rail);pointer-events:none;z-index:2;background:#00170e;opacity:0;transition:opacity .55s}
 #sheet.shown+#shade{opacity:.17;pointer-events:auto}
@@ -86,17 +86,17 @@ footer{bottom:5vh;left:auto;align-items:flex-end}
 #volume::-webkit-slider-thumb{appearance:none;width:6px;height:6px;border-radius:50%;background:ivory}
 #volume::-moz-range-thumb{width:6px;height:6px;border:none;border-radius:50%;background:ivory}
 [role=status]{position:absolute;top:61%;width:100%;text-align:center}
-@media(max-width:700px){body{--rail:116px;--pad:14px}footer{bottom:3vh}aside{padding-inline:14px}.word{width:128px} .album{font-size:13px}.album span+span{font-size:11px;letter-spacing:0}.credit{font-size:8px}.track{font-size:11px;padding-left:5px;gap:4px}#song small{font-size:9px}nav{min-height:242px}.album:before{left:-8px;top:16px}.player{left:-15px}}
+@media(max-width:700px){body{--rail:116px;--pad:14px}footer{bottom:3vh}aside{padding-inline:14px}.word{width:128px} .album{font-size:13px}.album span+span{font-size:11px;letter-spacing:0}.credit{font-size:8px}.track{font-size:11px;padding-left:5px;gap:4px}nav{min-height:242px}.album:before{left:-8px;top:16px}.player{left:-15px}}
 @media(max-height:600px){aside{padding-block:12px}.mast{min-height:130px;margin-bottom:14px}.word{width:120px}.album{padding:4px 0}.panel{padding-top:52px}.panel h3{font-size:18px}nav{min-height:244px}#play{width:60px}.social{margin-block:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #set1 ol{list-style:none;margin:0;scrollbar-color:#b1b8ac transparent}
-#set1 button{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:start;align-content:center;justify-content:normal;gap:10px;padding:8px 0;line-height:1.5;font-size:14px}
-#set1 small{line-height:21px;font-variant-numeric:tabular-nums}
-#set1 [lang=en]{display:block;font-size:12.5px;line-height:1.4;letter-spacing:.02em;color:#596359;overflow-wrap:anywhere;text-wrap:pretty}
-#set1 button:hover>span{transform:translateX(3px)}
-#set1 button>span{padding-right:5px}
-@media(max-width:500px){#set1 ol{padding-left:8px}#set1 button{gap:5px;font-size:13px}#set1 [lang=en]{font-size:12px}}
-#set1 button{text-align:left}#set1 button:disabled{color:#757b73;cursor:default}#set1 [aria-current=true] small{color:#224927;font-weight:600;text-decoration:underline}
+.list button.track{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;align-content:center;justify-content:normal;gap:10px;padding:8px 0;line-height:1.5;font-size:14px}
+
+.list .track [lang=en]{display:block;font-size:12.5px;line-height:1.4;letter-spacing:.02em;color:#596359;overflow-wrap:anywhere;text-wrap:pretty}
+.list button.track:hover>span{transform:translateX(3px)}
+.list button.track>span{padding-right:5px}
+@media(max-width:500px){.list{padding-left:8px}.list button.track{gap:5px;font-size:13px}.list .track [lang=en]{font-size:12px}}
+.list button.track{text-align:left}.list button.track:disabled{color:#757b73;cursor:default}.list .track[aria-current=true]>span{color:#224927;font-weight:500;text-decoration:underline;text-underline-offset:4px}
 
 .in-flight main{color:#233537;background:#fafafa}
 .in-flight main:before{display:none}
@@ -120,20 +120,20 @@ footer{bottom:5vh;left:auto;align-items:flex-end}
 </div><small class="credit">© 2026 Grover Gao</small></aside>
 <section id="sheet" aria-label="曲目" inert>
 <button id="close" aria-label="關閉曲目"><svg width="18" viewBox="0 0 18 18" stroke="currentColor"><path d="M2 2L16 16M16 2L2 16"/></svg></button>
-<section class="panel" id="set0" inert><h3>叢生<span>Grow thickly</span></h3><div class="list"><button class="track" id="song" aria-label="播放 叢生 Grow thickly"><small>01</small><span>叢生</span><small id="duration">4:28</small></button></div></section>
+<section class="panel" id="set0" inert><h3>叢生<span>Grow thickly</span></h3><div class="list"><button class="track" id="song" aria-label="播放 叢生 Grow thickly"><span>叢生<span lang="en">Grow thickly</span></span></button></div></section>
 <section class="panel" id="set1" inert><h3>候鳥<span>Migratory bird</span></h3><ol class="list" aria-label="候鳥曲目" tabindex="0">
-<li><button class="track" data-src="./migratory-bird/01.mp3"><small>01</small><span>候鳥<span lang="en">Migratory bird</span></span></button></li>
-<li><button class="track" data-src="./migratory-bird/02.mp3"><small>02</small><span>度冬地<span lang="en">Wintering area</span></span></button></li>
-<li><button class="track" data-src="./migratory-bird/03.mp3"><small>03</small><span>落單的飛行<span lang="en">Flying alone</span></span></button></li>
-<li><button class="track" data-src="./migratory-bird/04.mp3"><small>04</small><span>築巢<span lang="en">Nest</span></span></button></li>
-<li><button class="track" data-src="./migratory-bird/05.mp3"><small>05</small><span>折翼<span lang="en">Broken wings</span></span></button></li>
-<li><button class="track" data-src="./migratory-bird/06.mp3"><small>06</small><span>穿越雲層<span lang="en">Through the clouds</span></span></button></li>
-<li><button class="track" data-src="./migratory-bird/07.mp3"><small>07</small><span>飄羽<span lang="en">Falling feathers</span></span></button></li>
-<li><button class="track" data-src="./migratory-bird/08.mp3"><small>08</small><span>俯瞰世界的縮影<span lang="en">Overlooking the epitome of the world</span></span></button></li>
-<li><button class="track" disabled><small>09</small><span>長途旅行 · 錄製中<span lang="en">Long journey</span></span></button></li>
-<li><button class="track" data-src="./migratory-bird/10.mp3"><small>10</small><span>天敵<span lang="en">Natural enemy</span></span></button></li>
-<li><button class="track" data-src="./migratory-bird/11.mp3"><small>11</small><span>那雙翅膀劃破天際<span lang="en">The wings across the sky</span></span></button></li>
-<li><button class="track" data-src="./migratory-bird/12.mp3"><small>12</small><span>抵達地平線<span lang="en">Arriving at the horizon</span></span></button></li>
+<li><button class="track" data-src="./migratory-bird/01.mp3"><span>候鳥<span lang="en">Migratory bird</span></span></button></li>
+<li><button class="track" data-src="./migratory-bird/02.mp3"><span>度冬地<span lang="en">Wintering area</span></span></button></li>
+<li><button class="track" data-src="./migratory-bird/03.mp3"><span>落單的飛行<span lang="en">Flying alone</span></span></button></li>
+<li><button class="track" data-src="./migratory-bird/04.mp3"><span>築巢<span lang="en">Nest</span></span></button></li>
+<li><button class="track" data-src="./migratory-bird/05.mp3"><span>折翼<span lang="en">Broken wings</span></span></button></li>
+<li><button class="track" data-src="./migratory-bird/06.mp3"><span>穿越雲層<span lang="en">Through the clouds</span></span></button></li>
+<li><button class="track" data-src="./migratory-bird/07.mp3"><span>飄羽<span lang="en">Falling feathers</span></span></button></li>
+<li><button class="track" data-src="./migratory-bird/08.mp3"><span>俯瞰世界的縮影<span lang="en">Overlooking the epitome of the world</span></span></button></li>
+<li><button class="track" disabled><span>長途旅行 · 錄製中<span lang="en">Long journey</span></span></button></li>
+<li><button class="track" data-src="./migratory-bird/10.mp3"><span>天敵<span lang="en">Natural enemy</span></span></button></li>
+<li><button class="track" data-src="./migratory-bird/11.mp3"><span>那雙翅膀劃破天際<span lang="en">The wings across the sky</span></span></button></li>
+<li><button class="track" data-src="./migratory-bird/12.mp3"><span>抵達地平線<span lang="en">Arriving at the horizon</span></span></button></li>
 </ol></section>
 <section class="panel" id="set2" inert><h3>星流跡<span>Star trail</span></h3><div class="list"><p class="track">尚無曲目</p></div></section>
 </section><div id="shade" aria-hidden="true"></div>
@@ -175,7 +175,6 @@ function fill(el){el.style.setProperty('--fill',100*el.value/el.max+'%')}
 function progress(){
  if(Number.isFinite(audio.duration)){
   seek.max=audio.duration
-  if(currentSong===$('song'))$('duration').textContent=clock(Math.round(audio.duration))
  }
  seek.value=audio.currentTime
  seek.title=clock(audio.currentTime)
@@ -356,6 +355,9 @@ function resize(){
  draw()
 }
 // Flight study — the geometry is sampled in song time, including after seeking.
+const titleInk=new Image(),noteLevels=new Map()
+titleInk.onload=()=>{if(typeof currentSong!=='undefined'&&currentSong===birds[0])draw()}
+titleInk.src='./title-ink.png'
 const paper=new Image(),hand=new Image()
 let lettering
 hand.onload=()=>{
@@ -364,7 +366,7 @@ hand.onload=()=>{
 }
 hand.src='./grover.png'
 paper.onload=()=>{if(currentSong===birds[0])draw()}
-paper.src='./flight.webp?v=8'
+paper.src='./flight.webp?v=9'
 const easeFlight=(a,b,u)=>{let q=Math.max(0,Math.min(1,(u-a)/(b-a)));return q*q*(3-2*q)}
 const hazyFrames=[], sketches=[], breeze={x:0,y:0,tx:0,ty:0,p:0,aim:0}
 addEventListener('pointermove',e=>{
@@ -491,10 +493,16 @@ function flight(){
   const sw=Math.min(w*.155,h*.22)
   c.drawImage(lettering,w*.105,h*.085,sw,sw*260/410)
  }
+ if(titleInk.naturalWidth){
+  const sw=Math.min(w*.31,h*.52),sh=sw*435/964
+  c.save();c.globalCompositeOperation='multiply'
+  c.drawImage(titleInk,0,120,964,435,w*.88-sw,h-sh-.038*Math.min(h,w*.626),sw,sh)
+  c.restore()
+ }
  // Restrict all moving marks to the sheet below the pasted margins.
  wingBounds.length=0
  c.beginPath()
- const edge=[[.063,0],[.053,.09],[.054,.22],[.068,.29],[.067,.42],[.058,.48],[.07,.63],[.066,.76],[.055,.95],[.061,1],[.542,1],[.542,.949],[.874,.949],[.874,1],[.95,1],[.915,.916],[.953,.823],[.898,.66],[.938,.56],[.904,.51],[.872,.44],[.913,.38],[.943,.319],[.9,.254],[.92,.195],[.952,.139],[.949,.097],[.923,.065],[.951,0]]
+ const edge=[[.063,0],[.053,.09],[.054,.22],[.068,.29],[.067,.42],[.058,.48],[.07,.63],[.066,.76],[.055,.95],[.061,1],[.50,1],[.503,.963],[.728,.909],[.714,.974],[.578,1],[.938,1],[.929,.93],[.903,.84],[.878,.73],[.867,.60],[.872,.51],[.892,.39],[.915,.29],[.939,.16],[.949,.07],[.949,0]]
  if(!rows.length)rows.push([0,1,0,h])
  if(rows.length===1){
   for(const [x,y] of edge)c.lineTo(w*x,h*y)
@@ -512,9 +520,8 @@ function flight(){
    }
   }
   trace(left,false)
-  const bottom=h-(h-rows.at(-1)[2])*.051/.46
-  c.lineTo(.542*w,h);c.lineTo(.542*w,bottom);c.lineTo(.874*w,bottom);c.lineTo(.874*w,h)
-  for(const [x,y] of edge.slice(14))c.lineTo(w*x,h*y)
+  for(const [x,y] of edge.slice(10,15))c.lineTo(x*w,h-(h-rows.at(-1)[2])*(1-y)/.46)
+  for(const [x,y] of edge.slice(15))c.lineTo(w*x,h*y)
  }
  c.closePath();c.clip()
  c.globalCompositeOperation='multiply'
@@ -552,7 +559,7 @@ function flight(){
    const t=cycle%1,k=Math.floor(cycle)
    const pos=.25+n*.235+.077*sin(5*k+n*7+layer*2)
    const strength=fade*easeFlight(.06,.23,t)*(1-easeFlight(.44,.63,t))
-   if(strength>.03)faintNotes.push([pos,track(pos)+gap*(n-1),gap*.72,.16*cos(k+n),n!==1,.11*strength])
+   if(strength>0)faintNotes.push([pos,track(pos)+gap*(n-1),gap*.72,.16*cos(k+n),n!==1,.11*strength,easeFlight(.44,.63,t)])
   }
   const offsets=far?[0,.067,.121,.195,.48,.568,.907,.973,1.05]:[0,.092,.409,.49,.62,1.03,1.1]
   const count=w<h?4:offsets.length
@@ -608,7 +615,7 @@ function flight(){
   loops.push(ox-k*w*.585+r*.55*sin(l),path(q)+r*(cos(l)+.22*sin(l*2.6)))
  }
  // Dry pencil: scattered crumbs and discontinuous overlapping filaments.
- const width=Math.max(1.6,unit*.0037),pressure=(.32+.18*air)*(.25+.75*E(3,22))
+ const width=Math.max(1.6,unit*.0037),pressure=(.235+.13*air)*(.25+.75*E(3,22))
  let grit=127
  const rough=()=>((grit=Math.imul(grit,1664525)+1013904223>>>0)/4294967296)-.5
  for(let j=0;j<5;j++){
@@ -652,16 +659,29 @@ function flight(){
   }
  }
  // Only draw a note if its full stem and head clear every nearby wing.
- const primaryNotes=[[.128,1.5,.15,true],[.305,2,-.12,false],[.762,2,.22,false],[.851,1.5,.06,true]].map(([pos,row,lean,flag])=>[pos,staff(w*pos,row),gap*.52,lean,flag,.49])
- for(const [pos,y,d,lean,flag,alpha] of primaryNotes.concat(faintNotes)){
+ const primaryNotes=[[.128,1.5,.15,true],[.305,2,-.12,false],[.762,2,.22,false],[.851,1.5,.06,true]].map(([pos,row,lean,flag],i)=>{
+  const age=(u+4.9*i)%18
+  const lift=easeFlight(10,13.5,age)
+  return [pos,staff(w*pos,row),gap*.52,lean,flag,.49*easeFlight(0,2.8,age)*(1-lift),lift]
+ })
+ for(const [pos,y,d,lean,flag,alpha,lift] of primaryNotes.concat(faintNotes)){
   const a=w*pos
   let ink=alpha
   for(const [x0,y0,r] of wingBounds){
    const dist=Math.hypot(Math.max(0,Math.abs(x0-a-d*.65)-d*2.45),Math.max(0,Math.abs(y0-y+2*d)-d*3.2))
    ink=Math.min(ink,alpha*easeFlight(.64*r+.45*d,.72*r+2*d,dist))
   }
-  if(ink<.015)continue
-  c.save();c.translate(a,y);c.rotate(lean);c.scale(d,d)
+  let drift=lift
+  const prior=noteLevels.get(pos)
+  const dt=prior?u-prior.time:Infinity
+  if(dt>=0&&dt<.4){
+   const blend=1-Math.exp(-dt/(ink>prior.ink?.56:.35))
+   drift=prior.drift+(Math.max(lift,ink<prior.ink-.002?1:0)-prior.drift)*(1-Math.exp(-dt/.45))
+   ink=prior.ink+(ink-prior.ink)*blend
+  }
+  noteLevels.set(pos,{ink,time:u,drift})
+  if(ink<.0005)continue
+  c.save();c.translate(a+d*.4*drift,y-d*1.45*drift);c.rotate(lean);c.scale(d,d)
   let seed=Math.round(pos*1000)
   const slip=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)-.5
   c.globalCompositeOperation='source-over';c.fillStyle='#474643'
