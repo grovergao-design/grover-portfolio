@@ -23,19 +23,26 @@ button svg{width:25px}
 #play:hover,#play:focus-visible{background:#fff;color:black;transform:translate(-50%,-50%) scale(1.09)}
 #play svg{width:26%;margin-left:5%}
 #play span{position:absolute;top:125%;font:10px monospace;letter-spacing:.24em;white-space:nowrap;color:#ddd}
-footer a{display:flex;align-items:center;gap:14px;min-height:44px;letter-spacing:.03em;color:#ddd}
-footer svg{width:17px;transition:.3s}
-footer a:hover svg{transform:translate(3px,-3px)}
-@media(max-width:620px){h1{display:block;font-size:28px}small{margin-top:7px;font-size:12px}small:before{display:none}footer{align-items:flex-end}footer a{font-size:12px;gap:8px;min-height:30px}header{font-size:10px}}
+#player{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:min(90vw,95vh,840px)}
+#stop{margin-left:auto;font:12px monospace;letter-spacing:.1em;text-shadow:0 1px 4px black}
+#screen{background:#000;aspect-ratio:16/9;min-height:200px;box-shadow:0 10px 60px #0009}
+iframe{display:block;border:none;width:100%;height:100%;min-height:200px}
+[hidden]{display:none!important}
+@media(max-height:540px){#player{top:50%;width:min(95vw,140vh);z-index:3}main:has(#player:not([hidden])) :is(header,footer){visibility:hidden}}
+@media(max-width:620px){h1{display:block;font-size:28px}small{margin-top:7px;font-size:12px}small:before{display:none}footer{align-items:flex-end}header{font-size:10px}}
 </style>
 <main>
 <canvas aria-hidden="true"></canvas>
 <header><span>TRACK &nbsp; 01</span><button aria-pressed="true" aria-label="切換動態視覺"><svg viewBox="0 0 25 20" stroke="currentColor"><path d="M2 8v4M7 4v12M12 0v20M17 5v10M22 7v6"/></svg><span>Motion on</span></button></header>
-<a id="play" href="https://www.youtube.com/watch?v=CjLbdNGKYgo" target="_blank" rel="noopener" aria-label="在 YouTube 開新分頁聆聽第一首作品"><svg viewBox="0 0 24 28" fill="currentColor"><path d="M1 3Q1 0 4 2L22 13Q24 14 22 15L4 26Q1 28 1 25Z"/></svg><span>LISTEN ↗</span></a>
-<footer><h1>Grover Gao<small>Music</small></h1><a href="https://www.youtube.com/watch?v=CjLbdNGKYgo" target="_blank" rel="noopener">YouTube<svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.4"><path d="M3 17L17 3M4 3H17V16"/></svg></a></footer>
+<button id="play" aria-label="在本站播放第一首作品" aria-controls="player"><svg viewBox="0 0 24 28" fill="currentColor"><path d="M1 3Q1 0 4 2L22 13Q24 14 22 15L4 26Q1 28 1 25Z"/></svg><span>LISTEN</span></button>
+<section id="player" hidden aria-label="Track 01">
+<button id="stop" aria-label="停止播放並關閉播放器">Close　✕</button>
+<div id="screen"></div>
+</section>
+<footer><h1>Grover Gao<small>Music</small></h1></footer>
 </main>
 <script>
-const canvas=document.querySelector('canvas'), c=canvas.getContext('2d'),button=document.querySelector('button')
+const canvas=document.querySelector('canvas'), c=canvas.getContext('2d'),button=document.querySelector('header button')
 let w,h,s,t=0,x=0,y=0,dx=0,dy=0,previous=0,frame
 const {sin,cos,PI}=Math
 let moving=!matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -90,6 +97,26 @@ function sync(){
 button.onclick=()=>{moving=!moving;sync()}
 addEventListener('pointermove',e=>{dx=e.clientX/w*2-1;dy=e.clientY/h*2-1})
 addEventListener('resize',resize)
+const play=document.querySelector('#play'),player=document.querySelector('#player'),stopButton=document.querySelector('#stop'),screenBox=document.querySelector('#screen')
+play.onclick=()=>{
+ const video=document.createElement('iframe')
+ video.title='Grover Gao — Track 01'
+ video.allow='autoplay; encrypted-media; picture-in-picture; fullscreen'
+ video.allowFullscreen=true
+ video.referrerPolicy='strict-origin-when-cross-origin'
+ video.src='https://www.youtube-nocookie.com/embed/CjLbdNGKYgo?autoplay=1&playsinline=1&rel=0'
+ play.hidden=true
+ player.hidden=false
+ screenBox.replaceChildren(video)
+ stopButton.focus()
+}
+stopButton.onclick=()=>{
+ screenBox.replaceChildren()
+ player.hidden=true
+ play.hidden=false
+ play.focus()
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!player.hidden)stopButton.click()})
 resize();sync()
 </script>
 </html>
