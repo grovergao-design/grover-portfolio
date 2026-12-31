@@ -26,14 +26,42 @@ aside{width:var(--rail);background:#fafaf7;color:#202522;display:flex;flex-direc
 #transport{width:44px}
 nav{flex:none;min-height:270px}
 h2{font-size:12px;letter-spacing:.14em;font-weight:300;margin:0 0 16px;color:#656960}
-summary{list-style:none;position:relative;font-size:15px;letter-spacing:.07em;line-height:1.5;padding:8px 0;color:#727770;transition:color .25s}
-summary::-webkit-details-marker{display:none}
-summary:hover,details[open] summary{color:#101913}
-details[open] summary:before{content:'';position:absolute;width:4px;height:4px;border-radius:50%;top:18px;left:-11px;background:currentColor}
-summary span{display:block;font-size:13px;letter-spacing:.035em;white-space:nowrap}
-.track{border-left:1px solid #abb1a7;margin:4px 0 8px 1px;padding-left:10px;font-size:12px;letter-spacing:.025em;display:flex;align-items:center;gap:7px;height:44px;width:100%}
-#song small:last-child{margin-left:auto;font-size:10px}
-p.track{color:#727770}
+body{--ease:cubic-bezier(.22,.72,.18,1)}
+aside{z-index:4}
+.album{display:block;position:relative;width:100%;text-align:left;font-size:15px;line-height:1.5;letter-spacing:.07em;padding:8px 0;color:#666c65;transition:color .42s,opacity .42s}
+.album span{display:block;transition:transform .55s var(--ease)}
+.album span+span{font-size:13px;letter-spacing:.035em;white-space:nowrap;transition-delay:.045s}
+.album:before{content:'';position:absolute;top:18px;left:-10px;border-radius:50%;background:#203626;width:4px;height:4px;transform:scale(0);transition:transform .42s var(--ease)}
+.album[aria-expanded=true],.album:focus-visible,.album.current{color:#101913}
+.album[aria-expanded=true]:before,nav:not(:has([aria-expanded=true])) .current:before,.album:focus-visible:before{transform:scale(1)}
+.album[aria-expanded=true] span,.album:focus-visible span{transform:translateX(5px)}
+@media(hover:hover){
+ nav:has(.album:hover) .album:not(:hover){opacity:.46}
+ .album:hover{color:#101913;opacity:1}
+ .album:hover span{transform:translateX(6px)}
+ .album:hover:before{transform:scale(1)}
+ nav:has(.album:hover) .album:not(:hover):before{transform:scale(0)}
+}
+#sheet{position:absolute;inset:0 auto 0 var(--rail);width:min(360px,100% - var(--rail));background:#fafaf7f7;color:#19261f;z-index:3;border-left:1px solid #24332110;clip-path:inset(0 100% 0 0);visibility:hidden;pointer-events:none;transition:clip-path .48s var(--ease),visibility 0s .48s;--space:clamp(18px,3vw,40px)}
+#sheet.shown{visibility:visible;pointer-events:auto;clip-path:inset(0);transition:clip-path .62s var(--ease)}
+#close{position:absolute;right:14px;top:clamp(10px,3vh,36px);width:44px;z-index:2;transition:transform .5s var(--ease)}
+#close:hover{transform:rotate(90deg)}
+.panel{position:absolute;inset:0;display:flex;flex-direction:column;padding:clamp(68px,11vh,122px) var(--space) 5vh;opacity:0;transform:translateX(-10px);transition:opacity .22s,transform .3s var(--ease);pointer-events:none}
+.shown .panel.active{opacity:1;transform:none;pointer-events:auto;transition:opacity .4s .15s,transform .65s var(--ease) .12s}
+.panel h3{margin:0 0 4vh;font-size:clamp(19px,3vw,27px);font-weight:200;letter-spacing:.08em}
+.panel h3 span{display:block;font-size:.68em;letter-spacing:.055em;margin-top:6px}
+.list{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0;padding:0 2px 0 15px;border-left:1px solid #aabbac88}
+.track{display:flex;align-items:center;gap:12px;min-height:52px;width:100%;margin:0;font-size:14px;letter-spacing:.06em;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.shown .active .track{opacity:1;transform:none;transition:opacity .4s var(--delay),transform .55s var(--ease) var(--delay)}
+.track span{transition:transform .4s var(--ease)}
+button.track:is(:hover,:focus-visible) span{transform:translateX(5px)}
+.track small{font-size:11px;color:#606860}
+#duration{margin-left:auto}
+p.track{font-size:13px;color:#70786e}
+#shade{position:absolute;inset:0 0 0 var(--rail);pointer-events:none;z-index:2;background:#00170e;opacity:0;transition:opacity .55s}
+#sheet.shown+#shade{opacity:.17;pointer-events:auto}
+.social a{transition:opacity .35s,transform .45s var(--ease)}
+.social a:hover{transform:translateY(-3px)}
 .social{display:flex;align-items:center;gap:4px;margin:2vh 0 6px -9px}
 .social>*{display:grid;place-items:center;width:38px;height:42px;color:inherit}
 .social svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linejoin:round}
@@ -58,8 +86,8 @@ footer{bottom:5vh;left:auto;align-items:flex-end}
 #volume::-webkit-slider-thumb{appearance:none;width:6px;height:6px;border-radius:50%;background:ivory}
 #volume::-moz-range-thumb{width:6px;height:6px;border:none;border-radius:50%;background:ivory}
 [role=status]{position:absolute;top:61%;width:100%;text-align:center}
-@media(max-width:700px){body{--rail:116px;--pad:14px}footer{bottom:3vh}aside{padding-inline:14px}.word{width:128px}summary{font-size:13px}summary span{font-size:11px;letter-spacing:0}.credit{font-size:8px}.track{font-size:11px;padding-left:5px;gap:4px}#song small{font-size:9px}nav{min-height:242px}details[open] summary:before{left:-8px;top:16px}.player{left:-15px}}
-@media(max-height:600px){aside{padding-block:12px}.mast{min-height:130px;margin-bottom:14px}.word{width:120px}summary{padding:4px 0}nav{min-height:244px}#play{width:60px}.social{margin-block:0}}
+@media(max-width:700px){body{--rail:116px;--pad:14px}footer{bottom:3vh}aside{padding-inline:14px}.word{width:128px} .album{font-size:13px}.album span+span{font-size:11px;letter-spacing:0}.credit{font-size:8px}.track{font-size:11px;padding-left:5px;gap:4px}#song small{font-size:9px}nav{min-height:242px}.album:before{left:-8px;top:16px}.player{left:-15px}}
+@media(max-height:600px){aside{padding-block:12px}.mast{min-height:130px;margin-bottom:14px}.word{width:120px}.album{padding:4px 0}.panel{padding-top:52px}.panel h3{font-size:18px}nav{min-height:244px}#play{width:60px}.social{margin-block:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <aside>
@@ -68,14 +96,19 @@ footer{bottom:5vh;left:auto;align-items:flex-end}
 <button id="transport" aria-label="播放"><svg width="15" viewBox="0 0 24 28" fill="currentColor"><path d="M2 2L23 14 2 26Z"/></svg></button>
 </div></div>
 <nav id="albums" aria-label="專輯"><h2>Albums</h2>
-<details name="record" open><summary>叢生 <span>Grow thickly</span></summary><button class="track" id="song" aria-label="播放 叢生 Grow thickly"><small>01</small>叢生<small id="duration">4:28</small></button></details>
-<details name="record"><summary>候鳥 <span>Migratory bird</span></summary><p class="track">尚無曲目</p></details>
-<details name="record"><summary>星流跡 <span>Star trail</span></summary><p class="track">尚無曲目</p></details>
-</nav>
+<button class="album current" aria-expanded="false" aria-controls="set0"><span>叢生</span> <span>Grow thickly</span></button>
+<button class="album" aria-expanded="false" aria-controls="set1"><span>候鳥</span> <span>Migratory bird</span></button>
+<button class="album" aria-expanded="false" aria-controls="set2"><span>星流跡</span> <span>Star trail</span></button></nav>
 <div class="social">
 <a href="https://www.youtube.com/watch?v=CjLbdNGKYgo" aria-label="YouTube 叢生" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="4"/><path d="M10 9l5 3-5 3Z" fill="currentColor" stroke="none"/></svg></a>
 <span role="img" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.5" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></span>
 </div><small class="credit">© 2026 Grover Gao</small></aside>
+<section id="sheet" aria-label="曲目" inert>
+<button id="close" aria-label="關閉曲目"><svg width="18" viewBox="0 0 18 18" stroke="currentColor"><path d="M2 2L16 16M16 2L2 16"/></svg></button>
+<section class="panel" id="set0" inert><h3>叢生<span>Grow thickly</span></h3><div class="list"><button class="track" id="song" aria-label="播放 叢生 Grow thickly"><small>01</small><span>叢生</span><small id="duration">4:28</small></button></div></section>
+<section class="panel" id="set1" inert><h3>候鳥<span>Migratory bird</span></h3><div class="list"><p class="track">尚無曲目</p></div></section>
+<section class="panel" id="set2" inert><h3>星流跡<span>Star trail</span></h3><div class="list"><p class="track">尚無曲目</p></div></section>
+</section><div id="shade" aria-hidden="true"></div>
 <main>
 <canvas aria-hidden="true"></canvas>
 
@@ -181,7 +214,32 @@ function listen(){
 }
 
 $('transport').onclick=()=>play.click()
-$('song').onclick=()=>play.click()
+const albumButtons=[...document.querySelectorAll('.album')]
+const sheet=$('sheet')
+let selected=-1
+document.querySelectorAll('.list').forEach(list=>Array.from(list.children).forEach((row,i)=>row.style.setProperty('--delay',(240+Math.min(i,10)*38)+'ms')))
+function selectAlbum(next){
+ const previous=selected
+ selected=next
+ albumButtons.forEach((btn,i)=>{
+  const panel=$('set'+i)
+  btn.setAttribute('aria-expanded',i===next)
+  panel.inert=i!==next
+  panel.classList.toggle('active',i===next)
+  if(i===next)panel.querySelector('.list').scrollTop=0
+ })
+ sheet.classList.toggle('shown',next>=0)
+ sheet.inert=next<0
+ document.querySelector('main').inert=next>=0
+ if(next<0&&previous>=0)albumButtons[previous].focus({preventScroll:true})
+}
+albumButtons.forEach((btn,i)=>btn.onclick=e=>{
+ selectAlbum(selected===i?-1:i)
+ if(e.detail===0&&selected>=0)$('close').focus()
+})
+$('close').onclick=$('shade').onclick=()=>selectAlbum(-1)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selected>=0)selectAlbum(-1)})
+$('song').onclick=()=>{play.click();selectAlbum(-1)}
 audio.addEventListener('play',()=>$('song').setAttribute('aria-label','暫停 叢生 Grow thickly'))
 audio.addEventListener('pause',()=>$('song').setAttribute('aria-label','播放 叢生 Grow thickly'))
 addEventListener('keydown',e=>{
