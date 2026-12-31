@@ -97,6 +97,12 @@ footer{bottom:5vh;left:auto;align-items:flex-end}
 #set1 button>span{padding-right:5px}
 @media(max-width:500px){#set1 ol{padding-left:8px}#set1 button{gap:5px;font-size:13px}#set1 [lang=en]{font-size:12px}}
 #set1 button{text-align:left}#set1 button:disabled{color:#757b73;cursor:default}#set1 [aria-current=true] small{color:#224927;font-weight:600;text-decoration:underline}
+
+.in-flight main{color:#233537;background:#fafafa}
+.in-flight #play{border-color:#34474680;background:#ffffff8c}
+.in-flight #volume{background:linear-gradient(to top,#243538 var(--fill,100%),#24353840 0) center/1px 100% no-repeat}
+.in-flight #volume::-webkit-slider-thumb{background:#243538}
+.in-flight #volume::-moz-range-thumb{background:#243538}
 </style>
 <aside>
 <div class="mast"><svg class="word" role="img" aria-label="Grover Gao" viewBox="0 0 253 43" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" fill="none"><path transform="translate(2)" d="M27 6 A15 15 0 1 0 31 17 H19"/><path transform="translate(40)" d="M1 32V12M1 22Q1 12 11 12"/><path transform="translate(56)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0"/><path transform="translate(83)" d="M0 12L10 32 20 12"/><path transform="translate(109)" d="M5 29L18 15A10 10 0 1 0 20 26"/><path transform="translate(136)" d="M1 32V12M1 22Q1 12 11 12"/><path transform="translate(165)" d="M27 6 A15 15 0 1 0 31 17 H19"/><path transform="translate(203)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0V32"/><path transform="translate(230)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0"/></svg><div class="player">
@@ -268,10 +274,12 @@ function choose(btn){
   audio.pause()
   currentSong.removeAttribute('aria-current')
   currentSong=btn
+  document.body.classList.toggle("in-flight",btn===birds[0])
   btn.setAttribute('aria-current','true')
   const name=btn.querySelector('span').firstChild.textContent
   document.title=name+' — Grover Gao'
   audio.src=btn.dataset.src
+  draw()
   seek.value=0
   albumButtons.forEach((b,i)=>b.classList.toggle('current',i===(btn===$('song')?0:1)))
  }
@@ -346,7 +354,128 @@ function resize(){
  noise.putImageData(pixels,0,0);grain=c.createPattern(noise.canvas,'repeat')
  draw()
 }
+// Flight study — the geometry is sampled in song time, including after seeking.
+const paper=new Image()
+paper.onload=()=>{if(currentSong===birds[0])draw()}
+paper.src='./flight.webp'
+const easeFlight=(a,b,u)=>{let q=Math.max(0,Math.min(1,(u-a)/(b-a)));return q*q*(3-2*q)}
+function goose(X,Y,size,phase,angle,opacity,key){
+ c.save();c.translate(X,Y);c.rotate(angle);c.scale(size/120,size/120)
+ c.lineJoin=c.lineCap='round'
+ let seed=key*3321+Math.floor(phase*3)+1382
+ const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ function ink(path,fill,weight=1,alpha=1){
+  let p=new Path2D(path)
+  c.globalAlpha=opacity*alpha
+  if(fill){c.fillStyle=fill;c.fill(p)}
+  c.strokeStyle='#232625';c.lineWidth=weight;c.stroke(p)
+  if(weight>=1){
+   c.save();c.translate(rnd()*2-1,rnd()*2-1);c.globalAlpha*=.46
+   c.setLineDash([2,1,5,3,1,2]);c.stroke(p);c.restore()
+  }
+ }
+ function wing(far){
+  // Shoulder, wrist and primary feathers rotate successively on the downstroke.
+  const z=far?-1:1, flap=Math.sin(phase),bend=Math.cos(phase)
+  const wrist=12+7*bend+z*6, wy=-42*flap+z*10
+  const tip=wrist-30+14*bend, ty=wy-37*sin(phase-.55)+z*6
+  const back=wy*.68+4
+  let p='M 6 -4 Q 20 '+wy*.44+' '+wrist+' '+wy+' Q '+wrist+' '+(wy*.52+ty*.48)+' '+tip+' '+ty
+  for(let i=1;i<=8;i++){
+   let u=i/8,ex=tip-24*sin(u*1.65)-9*u,ey=ty+(back-ty)*u
+   p+=' Q '+(ex+8)+' '+(ey+flap*6)+' '+ex+' '+ey
+  }
+  p+=' Q -25 '+(back*.6)+' -20 4'
+  ink(p,far?'#cacbc6':'#f4f3ef',1.45,far?.78:1)
+  for(let i=0;i<28;i++){
+   const u=rnd(),ex=tip-24*sin(u*1.65)-9*u,ey=ty+(back-ty)*u
+   ink('M '+ex+' '+ey+' l '+(5+rnd()*12)+' '+((wy-ey)*.56),null,.4+rnd()*.6,.36+rnd()*.55)
+  }
+  ink('M -15 0 Q -9 '+(wy*.88)+' '+(wrist-8)+' '+wy,null,.7,.58)
+ }
+ wing(true)
+ ink('M -23 -5 Q -9 -13 10 -6 C 21 -2 36 -8 43 -10 Q 49 -17 56 -10 L 67 -7 L 55 -5 Q 51 -2 45 -5 Q 31 -1 16 4 Q 1 15 -24 7 L -50 9 L -43 4 L -56 1 Z','#faf9f4',1.45)
+ ink('M 43 -10 Q 49 -17 56 -10 L 66 -7 L 53 -7 L 49 -4 L 43 -6 Z','#343936',.7)
+ ink('M 51 -10 l 1 0',null,1.2);c.fillStyle='white';c.fillRect(50,-11,1.6,1.6)
+ for(let i=0;i<19;i++)ink('M '+(-48+rnd()*20)+' '+(rnd()*7)+' l 17 '+(-rnd()*4),null,.65,.64)
+ wing(false)
+ for(let i=0;i<16;i++)ink('M '+(-21+rnd()*28)+' '+(rnd()*6)+' l 7 -2',null,.6,.4)
+ c.restore()
+}
+function flight(){
+ const u=moving?audio.currentTime:115, f=Math.floor(u*12)/12
+ const E=(a,b)=>easeFlight(a,b,u),leave=E(14,60),open=E(80,108),quiet=E(176,195)
+ const unit=Math.min(w*1.24,h*1.48,w+Math.max(0,h-w)*.22),size=unit*(.112+.074*leave+.035*open-.153*quiet)
+ const pulse=moving?low:0, air=moving?high:0
+ c.save();c.fillStyle='#f6f5f2';c.fillRect(0,0,w,h)
+ if(paper.naturalWidth){
+  if(w>=h)c.drawImage(paper,0,0,w,h)
+  else {
+   const W=paper.naturalWidth,H=paper.naturalHeight
+   c.drawImage(paper,0,0,W*.16,H,0,0,w*.20,h)
+   c.drawImage(paper,W*.42,0,W*.31,H,w*.20,0,w*.54,h)
+   c.drawImage(paper,W*.75,0,W*.25,H,w*.74,0,w*.26,h)
+  }
+ }
+ c.globalCompositeOperation='multiply'
+ const ox=w*(.44+.15*leave+.04*sin(u*.17)+.22*quiet)
+ const path=q=>h*(.46+.028*sin(q*.31)+easeFlight(14,62,q)*(.121*sin(q*.135)+.035*cos(q*.36))-.17*easeFlight(180,200,q))
+ const oy=path(u),step=w*.055
+ function line(points,color,width,alpha,dash=[]){
+  c.beginPath();c.setLineDash(dash);c.strokeStyle=color;c.lineWidth=width;c.globalAlpha=alpha
+  for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1])
+  c.stroke();c.setLineDash([])
+ }
+ const charcoal='#353b39',blue='#569fb0'
+ // Registration grid slowly releases the page.
+ for(let i=0;i<17;i++){
+  let a=(.14+i*.049)*w,b=h*.19,d=h*.72
+  line([a,b,a,d],charcoal,.8,.23*(1-open),[2,5])
+  for(let j of [b,d])line([a-4,j,a+4,j],charcoal,1,.52*(1-open))
+ }
+ for(let j=-2;j<=2;j++){
+  let pts=[]
+  for(let i=0;i<=320;i++){
+   const a=(.1+i/375)*w,q=u+(a-ox)/step
+   const freedom=leave*(1-easeFlight(ox,ox+w*.26,a)*(1-open))
+   const base=h*.46+(path(q)-h*.46)*freedom
+   const spacing=(.065-.054*leave)*h
+   pts.push(a,base+j*spacing*(1+.32*open*sin(q*.62))+sin(i*1.79+j+f)*.44)
+  }
+  line(pts,j===0?charcoal:blue,Math.max(.85,unit*.001),.22+.16*leave)
+ }
+ // A continuous pencil loop catches the rhythm behind the bird.
+ let loops=[]
+ for(let i=0;i<=1150;i++){
+  const k=i/1150,q=u-k*8.8,l=q*7.2
+  let r=unit*(.024+.06*open+.042*pulse)*sin(PI*k)*(1-quiet*.85)
+  loops.push(ox-k*w*.48+r*.64*sin(l),path(q)+r*(cos(l)+.22*sin(l*2.6)))
+ }
+ line(loops,blue,Math.max(1.1,unit*.0022),(.25+.23*air)*E(6,28))
+ for(let i=0;i<98;i++){
+  let k=i/98,q=u-k*8.8,a=ox-k*w*.48,b=path(q)
+  let r=unit*(.004+.03*air)*(.3+Math.abs(sin(q*5)*cos(q*13)))*sin(k*PI)
+  line([a,b-r,a,b+r],charcoal,1,.43*open*(1-quiet))
+ }
+ // Familiar formation, then a study of successive wing positions.
+ for(let i=0;i<10;i++){
+  let a=w*(.15+i*.086+.02*sin(u*.21)),b=h*(.46-.215*leave)+unit*.008*sin(f*2+i)
+  if(u>=84||Math.abs(a-ox)<size*.65&&Math.abs(b-oy)<size*.45)continue
+  goose(a,b,unit*(.071-.043*leave),f*4.6-i*.8,0,(.59-.39*leave)*(1-E(52,84)),i+1)
+ }
+ const phase=q=>q*4.6+.95*sin(q*1.1)+.24*sin(q*.42)
+ for(let i=5;i>=0;i--){
+  if(i&&leave<.01)continue
+  const q=u-i*1.87
+  const tilt=Math.atan2(path(q+.12)-path(q-.12),step*.24)*.44
+  const beat=phase(f-i*.23)
+  goose(ox-i*w*.103,path(q)+size*.026*sin(beat-1),size*(1-i*.084),beat,tilt,i?leave*(.35-.055*i)*(1-quiet):.96,21+i)
+ }
+ c.restore()
+}
+
 function draw(){
+ if(currentSong===birds[0])return flight()
  c.drawImage(sky.canvas,0,0)
  const sun=.61+.09*sin(t*.16)+x*.04
  haze(c,sun*w,h*(.24+.08*cos(t*.21)),.54*s,'rgba(255,221,134,'+(.34+light*.45)+')')
