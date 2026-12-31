@@ -89,6 +89,13 @@ footer{bottom:5vh;left:auto;align-items:flex-end}
 @media(max-width:700px){body{--rail:116px;--pad:14px}footer{bottom:3vh}aside{padding-inline:14px}.word{width:128px} .album{font-size:13px}.album span+span{font-size:11px;letter-spacing:0}.credit{font-size:8px}.track{font-size:11px;padding-left:5px;gap:4px}#song small{font-size:9px}nav{min-height:242px}.album:before{left:-8px;top:16px}.player{left:-15px}}
 @media(max-height:600px){aside{padding-block:12px}.mast{min-height:130px;margin-bottom:14px}.word{width:120px}.album{padding:4px 0}.panel{padding-top:52px}.panel h3{font-size:18px}nav{min-height:244px}#play{width:60px}.social{margin-block:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#set1 ol{list-style:none;margin:0;scrollbar-color:#b1b8ac transparent}
+#set1 li{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:start;align-content:center;justify-content:normal;gap:10px;padding:8px 0;line-height:1.5;font-size:14px}
+#set1 small{line-height:21px;font-variant-numeric:tabular-nums}
+#set1 [lang=en]{display:block;font-size:12.5px;line-height:1.4;letter-spacing:.02em;color:#596359;overflow-wrap:anywhere;text-wrap:pretty}
+#set1 li:hover>span{transform:translateX(3px)}
+#set1 li>span{padding-right:5px}
+@media(max-width:500px){#set1 ol{padding-left:8px}#set1 li{gap:5px;font-size:13px}#set1 [lang=en]{font-size:12px}}
 </style>
 <aside>
 <div class="mast"><svg class="word" role="img" aria-label="Grover Gao" viewBox="0 0 253 43" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" fill="none"><path transform="translate(2)" d="M27 6 A15 15 0 1 0 31 17 H19"/><path transform="translate(40)" d="M1 32V12M1 22Q1 12 11 12"/><path transform="translate(56)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0"/><path transform="translate(83)" d="M0 12L10 32 20 12"/><path transform="translate(109)" d="M5 29L18 15A10 10 0 1 0 20 26"/><path transform="translate(136)" d="M1 32V12M1 22Q1 12 11 12"/><path transform="translate(165)" d="M27 6 A15 15 0 1 0 31 17 H19"/><path transform="translate(203)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0V32"/><path transform="translate(230)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0"/></svg><div class="player">
@@ -106,7 +113,20 @@ footer{bottom:5vh;left:auto;align-items:flex-end}
 <section id="sheet" aria-label="曲目" inert>
 <button id="close" aria-label="關閉曲目"><svg width="18" viewBox="0 0 18 18" stroke="currentColor"><path d="M2 2L16 16M16 2L2 16"/></svg></button>
 <section class="panel" id="set0" inert><h3>叢生<span>Grow thickly</span></h3><div class="list"><button class="track" id="song" aria-label="播放 叢生 Grow thickly"><small>01</small><span>叢生</span><small id="duration">4:28</small></button></div></section>
-<section class="panel" id="set1" inert><h3>候鳥<span>Migratory bird</span></h3><div class="list"><p class="track">尚無曲目</p></div></section>
+<section class="panel" id="set1" inert><h3>候鳥<span>Migratory bird</span></h3><ol class="list" aria-label="候鳥曲目" tabindex="0">
+<li class="track"><small>01</small><span>候鳥<span lang="en">Migratory bird</span></span></li>
+<li class="track"><small>02</small><span>度冬地<span lang="en">Wintering area</span></span></li>
+<li class="track"><small>03</small><span>落單的飛行<span lang="en">Flying alone</span></span></li>
+<li class="track"><small>04</small><span>築巢<span lang="en">Nest</span></span></li>
+<li class="track"><small>05</small><span>折翼<span lang="en">Broken wings</span></span></li>
+<li class="track"><small>06</small><span>穿越雲層<span lang="en">Through the clouds</span></span></li>
+<li class="track"><small>07</small><span>飄羽<span lang="en">Falling feathers</span></span></li>
+<li class="track"><small>08</small><span>俯瞰世界的縮影<span lang="en">Overlooking the epitome of the world</span></span></li>
+<li class="track"><small>09</small><span>長途旅行<span lang="en">Long journey</span></span></li>
+<li class="track"><small>10</small><span>天敵<span lang="en">Natural enemy</span></span></li>
+<li class="track"><small>11</small><span>那雙翅膀劃破天際<span lang="en">The wings across the sky</span></span></li>
+<li class="track"><small>12</small><span>抵達地平線<span lang="en">Arriving at the horizon</span></span></li>
+</ol></section>
 <section class="panel" id="set2" inert><h3>星流跡<span>Star trail</span></h3><div class="list"><p class="track">尚無曲目</p></div></section>
 </section><div id="shade" aria-hidden="true"></div>
 <main>
