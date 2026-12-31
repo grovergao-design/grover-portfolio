@@ -267,10 +267,17 @@ albumButtons.forEach((btn,i)=>btn.onclick=e=>{
 $('close').onclick=$('shade').onclick=()=>selectAlbum(-1)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selected>=0)selectAlbum(-1)})
 const birds=[...document.querySelectorAll('#set1 [data-src]')]
-let currentSong=$('song')
+let currentSong=$('song'),handoff=false,previousPage=null
 currentSong.dataset.src='./grow-thickly.mp3'
 function choose(btn){
  if(btn!==currentSong){
+  handoff=birds.includes(currentSong)&&birds.includes(btn)
+  previousPage=null
+  if(handoff&&moving&&!audio.ended&&audio.currentTime>0){
+   previousPage=surface()
+   previousPage.drawImage(canvas,0,0)
+  }
+  noteLevels.clear()
   audio.pause()
   currentSong.removeAttribute('aria-current')
   currentSong=btn
@@ -278,6 +285,7 @@ function choose(btn){
   const name=btn.querySelector('span').firstChild.textContent
   document.title=name+' — Grover Gao'
   audio.src=btn.dataset.src
+  audio.load?.()
   draw()
   seek.value=0
   albumButtons.forEach((b,i)=>b.classList.toggle('current',b.getAttribute('aria-controls')===(btn===$('song')?'set0':'set1')))
@@ -415,8 +423,58 @@ function goose(X,Y,size,phase,angle,opacity,key){
  c.drawImage(art,-size*.6,-size*.8,size*1.2,size*1.6)
  c.restore()
 }
+// Skyline sampled along the blue collage in flight.webp (1586 × 992), including the film below.
+const photoEdge=[[108,791],[112,789],[116,788],[120,789],[124,790],[128,784],[132,790],[136,782],[140,779],[144,773],[148,770],[152,767],[156,766],[160,766],[164,767],[168,761],[172,762],[176,759],[180,759],[184,758],[188,758],[192,757],[196,751],[200,751],[204,750],[208,750],[212,750],[216,749],[220,749],[224,747],[228,744],[232,744],[236,744],[240,744],[244,745],[248,746],[252,747],[256,746],[260,746],[264,746],[268,746],[272,747],[276,749],[280,752],[284,752],[288,753],[292,754],[296,755],[300,756],[304,757],[308,758],[312,760],[316,759],[320,759],[324,760],[328,760],[332,765],[336,765],[340,763],[344,763],[348,764],[352,766],[356,767],[360,769],[364,770],[368,770],[372,769],[376,768],[380,769],[384,770],[388,769],[392,768],[396,767],[400,766],[404,766],[408,764],[412,762],[416,762],[420,762],[424,761],[428,760],[432,760],[436,760],[440,760],[444,761],[448,761],[452,761],[456,760],[460,759],[464,758],[468,758],[472,758],[476,755],[480,753],[484,752],[488,752],[492,751],[496,752],[500,752],[504,752],[511,758],[519,751],[515,759],[511,763],[506,767],[505,771],[505,775],[499,779],[499,783],[498,787],[497,791],[497,795],[498,799],[498,803],[497,807],[498,811],[500,815],[499,819],[496,823],[496,827],[497,831],[496,835],[496,839],[498,843],[498,846],[478,849],[473,900],[289,875],[214,871],[154,873],[111,877]]
+// One square repeat for both strips, independent of the paper's aspect ratio.
+let tapeLayer
+function tape(rows){
+ if(!tapeLayer||tapeLayer.width!==w||tapeLayer.height!==h){
+  const g=surface(),step=Math.max(11,Math.round(Math.min(w*.020,h*.042)))
+  const tile=surface(80,80)
+  tile.fillStyle='#faf9f5';tile.fillRect(0,0,80,80)
+  tile.fillStyle='#addbe5';tile.fillRect(0,0,40,40)
+  for(const [x,y,offset] of [[40,0,0],[0,40,20]]){
+   tile.save();tile.translate(x,y);tile.beginPath();tile.rect(0,0,40,40);tile.clip()
+   for(let j=-80+offset;j<=40;j+=40){
+    tile.beginPath();tile.moveTo(j,0);tile.lineTo(j+20,0);tile.lineTo(j+60,40);tile.lineTo(j+40,40);tile.fill()
+   }
+   tile.restore()
+  }
+  let z=377
+  const random=()=>((z=Math.imul(z,1664525)+1013904223>>>0)/4294967296)
+  function print(angle){
+   g.save();g.clip();g.rotate(angle);g.scale(step/80,step/80)
+   g.fillStyle=g.createPattern(tile.canvas,'repeat')
+   g.globalAlpha=.945;g.fillRect(-w*80/step,0,w*180/step,h*120/step)
+   g.restore()
+   g.save();g.clip();g.globalAlpha=.9;g.fillStyle=grain;g.fillRect(0,0,w,h);g.restore()
+  }
+  const profile=[[0,99],[46,88],[71,92],[99,78],[185,81],[244,92],[258,85],[285,107],[396,101],[471,86],[508,86],[557,94],[600,95],[641,104],[687,98],[783,102],[824,110],[899,90],[964,88],[992,94]]
+  g.beginPath();g.moveTo(0,0)
+  for(const [a,b,start,end] of rows){
+   for(let y=start;y<=end;y++){
+    const v=992*(a+(b-a)*(y-start)/(end-start))
+    let j=1;while(j<profile.length-1&&profile[j][0]<v)j++
+    const [y0,x0]=profile[j-1],[y1,x1]=profile[j]
+    g.lineTo((x0+(x1-x0)*(v-y0)/(y1-y0)+random()*4-2)*w/1586,y)
+   }
+  }
+  g.lineTo(0,h);g.closePath();print(0)
+  const scale=rows.length===1?h/992:(h-rows.at(-1)[2])/(.46*992)
+  g.beginPath()
+  for(const [a,b] of [[793,992],[800,956],[1156,906],[1144,928],[1140,951],[1151,967],[958,992]])g.lineTo(a*w/1586,h-(992-b)*scale)
+  g.closePath();print(-Math.atan2(50*scale,356*w/1586))
+  tapeLayer=g.canvas
+ }
+ c.drawImage(tapeLayer,0,0)
+}
+
 function flight(){
  const u=moving?(audio.currentTime||0)*201.552/(audio.duration||201.552):115, f=Math.floor(u*12)/12
+ const elapsed=moving?(audio.currentTime||0):99
+ const intro=handoff?easeFlight(0,7,elapsed):1
+ const outro=1-easeFlight(195,201.5,u)
+ const reveal=handoff?easeFlight(0,4.5,elapsed):1
  const E=(a,b)=>easeFlight(a,b,u),leave=E(14,60),open=E(80,108),quiet=E(176,195)
  const unit=Math.min(w*1.24,h*1.48,w+Math.max(0,h-w)*.22),size=unit*(.112+.074*leave+.035*open-.153*quiet)
  const pulse=moving?low:0, air=moving?high:0
@@ -481,20 +539,21 @@ function flight(){
   for(const [x,y] of edge.slice(15))c.lineTo(w*x,h*y)
  }
  c.closePath();c.clip()
- // The paper photograph is pasted over the entire lower flight path.
- const photoH=Math.min(h,w*.626)
+ // Use the same bottom slice as the paper renderer, including rounding on tall screens.
+ const photoH=rows.length===1?h:(h-rows.at(-1)[2])/.46
  c.beginPath();c.rect(0,0,w,h)
- for(const [a,b] of [[0,.71],[.09,.72],[.15,.70],[.24,.73],[.33,.715],[.32,.80],[.33,.92],[.23,.96],[.1,.93],[0,.94]]){
-  if(!a&&b===.71)c.moveTo(0,h-photoH*(1-b))
-  else c.lineTo(a*w,h-photoH*(1-b))
+ for(let j=0;j<photoEdge.length;j++){
+  const [px,py]=photoEdge[j],X=px*w/1586,Y=h-photoH*(1-py/992)
+  if(j===0)c.moveTo(X,Y)
+  else c.lineTo(X,Y)
  }
  c.closePath();c.clip('evenodd')
  c.globalCompositeOperation='multiply'
- const ox=w*(.44+.15*leave+.04*sin(u*.17)+.22*quiet+.3*E(193,201))
+ const ox=w*(-.035+intro*(.475+.15*leave+.04*sin(u*.17)+.22*quiet+.3*E(193,201)))
  const path=q=>h*(.46+.028*sin(q*.31)+easeFlight(14,62,q)*(.121*sin(q*.135)+.035*cos(q*.36))-.17*easeFlight(180,200,q))
  const oy=path(u),step=w*.055
  function line(points,color,width,alpha,dash=[]){
-  c.beginPath();c.setLineDash(dash);c.strokeStyle=color;c.lineWidth=width;c.globalAlpha=alpha
+  c.beginPath();c.setLineDash(dash);c.strokeStyle=color;c.lineWidth=width;c.globalAlpha=alpha*reveal*outro
   for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1])
   c.stroke();c.setLineDash([])
  }
@@ -505,7 +564,7 @@ function flight(){
   const far=layer===0, drift=u*(far?.012:.022),gap=Math.min(unit*.009,h*.012)
   const track=a=>h*((far?.207:.755)+(far?.043:.054)*sin(a*6.8-u*.125+layer*4)
     +.017*cos(a*10+u*.19)+(.008+.011*pulse)*sin(a*16-u*.43))
-  const fade=(far?1:E(10,38))*(1-.8*quiet)
+  const fade=(far?1:E(10,38))*(1-.8*quiet)*reveal*outro
   if(!fade)continue
   for(let j=-2;j<=2;j++){
    for(let part=0;part<12;part++){
@@ -591,7 +650,7 @@ function flight(){
   }
   line(fiber,blue,width*(.19+j*.045),pressure*.44,[width*(1.2+j*.34),width*.39])
  }
- c.fillStyle=blue;c.globalAlpha=pressure*.43
+ c.fillStyle=blue;c.globalAlpha=pressure*.43*reveal*outro
  for(let i=2;i<loops.length;i+=2){
   const d=width*(.13+.32*(.5+rough()))
   c.fillRect(loops[i]+width*rough()*1.55,loops[i+1]+width*rough()*1.55,d,d)
@@ -599,8 +658,10 @@ function flight(){
  // Familiar formation, then a study of successive wing positions.
  for(let i=0;i<10;i++){
   let a=w*([.115,.179,.266,.327,.395,.555,.64,.765,.827,.94][i]+.017*sin(u*.21+i)),b=h*(.46-.145*leave+.052*sin(i*4.14)+.018*cos(u*.17+i))+unit*.008*sin(f*2+i)
-  if(u>=84||Math.abs(a-ox)<size*.65&&Math.abs(b-oy)<size*.45)continue
-  goose(a,b,unit*(.071-.043*leave)*(.94+.22*sin(i*7)),f*4.6-i*.8,0,(.74-.43*leave)*(1-E(52,84)),i+1)
+  if(u>=84)continue
+  if(handoff)a-=w*(1-easeFlight(i*.2,8+i*.26,elapsed))
+  const clearance=easeFlight(.5,.9,Math.hypot((a-ox)/size,(b-oy)/size))
+  goose(a,b,unit*(.071-.043*leave)*(.94+.22*sin(i*7)),f*4.6-i*.8,0,(.74-.43*leave)*(1-E(52,84))*clearance*reveal,i+1)
  }
  const phase=q=>q*4.6+.95*sin(q*1.1)+.24*sin(q*.42)
  for(let i=5;i>=0;i--){
@@ -645,6 +706,7 @@ function flight(){
    ink=prior.ink+(ink-prior.ink)*blend
   }
   noteLevels.set(pos,{ink,time:u,drift})
+  ink*=reveal*outro
   if(ink<.0005)continue
   c.save();c.translate(a+d*.4*drift,y-d*1.45*drift);c.rotate(lean);c.scale(d,d)
   let seed=Math.round(pos*1000)
@@ -667,6 +729,14 @@ function flight(){
   c.restore()
  }
  c.restore()
+ tape(rows)
+ if(previousPage){
+  if(elapsed>=1.25)previousPage=null
+  else{
+   c.save();c.globalAlpha=1-easeFlight(0,1.25,elapsed)
+   c.drawImage(previousPage.canvas,0,0,w,h);c.restore()
+  }
+ }
 }
 
 // Broken charcoal arcs, seed heads, and dry lines. Keep the paper visible.
