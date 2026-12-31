@@ -357,7 +357,7 @@ function resize(){
 // Flight study — the geometry is sampled in song time, including after seeking.
 const paper=new Image()
 paper.onload=()=>{if(currentSong===birds[0])draw()}
-paper.src='./flight.webp?v=6'
+paper.src='./flight.webp?v=7'
 const easeFlight=(a,b,u)=>{let q=Math.max(0,Math.min(1,(u-a)/(b-a)));return q*q*(3-2*q)}
 const hazyFrames=[], sketches=[], breeze={x:0,y:0,tx:0,ty:0,p:0,aim:0}
 addEventListener('pointermove',e=>{
