@@ -357,7 +357,7 @@ function resize(){
 // Flight study — the geometry is sampled in song time, including after seeking.
 const paper=new Image()
 paper.onload=()=>{if(currentSong===birds[0])draw()}
-paper.src='./flight.webp?v=3'
+paper.src='./flight.webp?v=4'
 const easeFlight=(a,b,u)=>{let q=Math.max(0,Math.min(1,(u-a)/(b-a)));return q*q*(3-2*q)}
 const hazyFrames=[], sketches=[], breeze={x:0,y:0,tx:0,ty:0,p:0,aim:0}
 addEventListener('pointermove',e=>{
@@ -369,7 +369,7 @@ addEventListener('pointermove',e=>{
  if(b.p<.02){b.x=b.tx;b.y=b.ty}
  b.aim=1
 })
-// Cache one cycle of hand-stippled drawings, with wrist lag behind shoulder.
+// Cache one cycle of dry graphite drawings, with wrist lag behind shoulder.
 function sketch(index){
  if(sketches[index])return sketches[index]
  const g=surface(432,576),p=index*PI/12
@@ -377,41 +377,57 @@ function sketch(index){
  let seed=475+index
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  function mark(a,b,d,e,width=1,strength=1){
-  const len=Math.hypot(d-a,e-b),n=Math.ceil(len*8)
-  let v=rand()*7
+  const n=Math.ceil(Math.hypot(d-a,e-b)*4),v=rand()*6
   for(let j=0;j<n;j++){
-   const t=j/n,k=width*(.5+.5*sin(PI*t)),r=(rand()+rand()-1)*k*2
-   const x=a+(d-a)*t+r,y=b+(e-b)*t+(rand()+rand()-1)*k*2
-   g.globalAlpha=strength*(.08+.56*rand())*(.7+.3*sin(v+t*6))
-   g.fillRect(x,y,.46+rand()*.82,.48+rand()*.86)
+   const t=j/n,k=width*(.32+.68*sin(PI*t)),r=rand()
+   const x=a+(d-a)*t+.32*sin(v+t*8),y=b+(e-b)*t+.33*cos(v+t*6)
+   g.globalAlpha=strength*(.14+.65*r)
+   g.fillRect(x-k*.5+rand()*.45,y-k*.5+rand()*.45,k*(.38+r),k*(.45+r))
+   g.globalAlpha*=.42
+   g.fillRect(x+(rand()-.5)*2.7*k,y+(rand()-.5)*2.7*k,.58,.48)
   }
  }
  function stroke(coords,width=1,strength=1){
   for(let i=2;i<coords.length;i+=2)mark(...coords.slice(i-2,i+2),width,strength)
  }
  function wing(far){
-  const side=far?-1:1,flap=sin(p),x=11+side*8+8*cos(p),y=-37*flap+side*12
-  const tx=x-24+12*cos(p),ty=y-33*sin(p-.64)+side*4
-  const a=far?.69:1
-  stroke([9,-4,x+4,y*.52,x,y,x-6,y+(ty-y)*.58,tx,ty],1.5,a)
-  for(let j=0;j<10;j++){
-   let m=j/10,ex=tx-29*sin(m*1.7)-6*m,ey=ty+(y*.57-ty)*m+rand()*3
-   let bx=(x-6)*(1-m)-15*m,by=y*(1-m*.72)
-   mark(bx,by,ex,ey,1.7,a*.34)
-   mark(ex,ey,ex+(bx-ex)*(.35+rand()*.32),ey+(by-ey)*.53,1.16,a)
-   mark(ex,ey,ex+4,ey+flap*1.5,.95,a*.9)
+  const side=far?-1:1,x=15+side*10+6*cos(p),y=-33*sin(p)+side*14
+  const tx=x-35+13*cos(p),ty=y-27*sin(p-.68)+side*4
+  const a=far?.64:1
+  stroke([14,-5,x+4,y*.63,x,y,x-11,y+(ty-y)*.58,tx,ty],1.3,a)
+  mark(x+3,y*.76,x-3,y*1.03,2.2,a)
+  mark(tx+13,ty+(y-ty)*.25,tx-5,ty,1.8,a)
+  for(let j=0;j<8;j++){
+   const m=j/8,ex=tx-19*sin(m*2.4)-4*m+rand()*2,ey=ty+(y*.63-ty)*m+rand()*1.5
+   const len=(1-m)*13+9*rand()
+   const v=m+.125
+   mark(ex,ey,tx-19*sin(v*2.4)-4*v,ty+(y*.63-ty)*v,.82,a*.65)
+   mark(ex,ey,ex+len,ey+(y-ey)*.52,1.15,a)
+   mark(ex-1,ey+.7,ex+len*.8,ey+(y-ey)*.37,.78,a*.75)
   }
-  stroke([-19,2,-25,y*.25,tx-31,y*.64],1.4,.62*a)
-  stroke([-12,0,-4,y*.62,x-4,y+3],1.7,.4*a)
+  stroke([tx-18,y*.63,-27,y*.36,-15,-1],1.2,a*.75)
+  mark(-24,y*.48,-14,y*.42,.7,a)
  }
  wing(true)
- stroke([-54,15,-27,1,-17,-6,-4,-8,13,-6,32,-9,41,-13,48,-12,52,-8,64,-6,51,-5,43,-6,29,0,9,8,-8,10,-22,7,-43,19,-37,11,-56,16],1.35,.92)
- mark(40,-11,51,-8,2.6,.88);mark(49,-8,61,-6,.9,.9)
- for(let i=0;i<4;i++)mark(-51+rand()*9,12+rand()*6,-15+rand()*18,rand()*6,1.6,.51)
- stroke([-24,10,-45,24,-58,29],1,.65)
- stroke([-18,9,-43,22,-53,27],1,.55)
+ // The paper shows through the torso. Pressure gathers at the crown and chin.
+ g.globalAlpha=.94;g.fillStyle='#fffefa'
+ g.fill(new Path2D('M-60 16L-28 0Q-9 -14 17 -12Q35 -25 46 -15L55 -12L42 -9Q27 22 -20 9Z'))
+ g.fillStyle='#251e18'
+ stroke([-58,15,-29,0,-11,-8,15,-12,24,-17],.92,.68)
+ stroke([-57,15,-47,15,-59,21,-33,14,-22,10],1.5)
+ mark(-54,14,-25,7,2);mark(-60,22,-37,12,.94)
+ mark(-31,1,-46,9,2.3)
+ stroke([16,-12,24,-18,34,-20,41,-18,46,-15,56,-13,44,-10,37,-5,33,1],1.48)
+ mark(35,-19,54,-13,2.7);mark(42,-13,56,-13,2.1)
+ for(let i=0;i<9;i++){
+  let x=20+i*2.8,y=-16-3*sin(i*.4)
+  mark(x,y,x-8-rand()*6,y+5+rand()*5,1.25,.92)
+ }
+ mark(34,-14,35,-14,2.3)
+ stroke([34,0,28,6,17,10,-2,13,-22,9],1.15)
+ mark(31,4,18,10,1.9);mark(11,11,-7,14,.8)
+ for(let j=0;j<9;j++)mark(5+j*2.7,12-j*.57,1+j*2.6,9-j*.6-rand()*6,.98,.8)
  wing(false)
- for(let i=0;i<4;i++)mark(-21+rand()*31,rand()*10,19,1,2,.2)
  return sketches[index]=g.canvas
 }
 function goose(X,Y,size,phase,angle,opacity,key){
@@ -431,6 +447,7 @@ function goose(X,Y,size,phase,angle,opacity,key){
   }
   art=hazyFrames[id]
  }
+ c.globalCompositeOperation="source-over"
  c.drawImage(art,-size*.6,-size*.8,size*1.2,size*1.6)
  c.restore()
 }
