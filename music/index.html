@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060608">
+<title>Grover Gao — Music</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#060608;color:#f5f4f2;font:14px "Helvetica Neue",Arial,sans-serif;--pad:clamp(24px,4vw,80px)}
+main{height:100vh;height:100dvh;min-height:380px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#141419,transparent 65%)}
+canvas{width:100%;height:100%;position:absolute;inset:0}
+header,footer{position:absolute;left:var(--pad);right:var(--pad);display:flex;align-items:center;justify-content:space-between}
+header{top:5%;font:11px monospace;letter-spacing:.16em;color:#bbbcc1}
+footer{bottom:6%;gap:12px}
+h1{font-size:clamp(30px,3vw,64px);letter-spacing:-.045em;font-weight:300;margin:0;display:flex;align-items:center}
+small{display:flex;align-items:center;font-size:14px;letter-spacing:.025em;color:#ccc}
+small:before{content:"";width:32px;height:1px;background:#89898b;margin:0 18px}
+a,button{color:inherit;text-decoration:none;background:none;border:0;padding:0;cursor:pointer;font:inherit}
+button{display:flex;align-items:center;gap:12px;min-height:44px}
+button:hover,a:hover{color:white}
+button svg{width:25px}
+#play{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:clamp(70px,10vmin,110px);aspect-ratio:1;display:grid;place-items:center;border:1px solid #ffffff70;border-radius:50%;background:#08080a55;transition:.45s}
+#play:hover,#play:focus-visible{background:#fff;color:black;transform:translate(-50%,-50%) scale(1.09)}
+#play svg{width:26%;margin-left:5%}
+#play span{position:absolute;top:125%;font:10px monospace;letter-spacing:.24em;white-space:nowrap;color:#ddd}
+footer a{display:flex;align-items:center;gap:14px;min-height:44px;letter-spacing:.03em;color:#ddd}
+footer svg{width:17px;transition:.3s}
+footer a:hover svg{transform:translate(3px,-3px)}
+@media(max-width:620px){h1{display:block;font-size:28px}small{margin-top:7px;font-size:12px}small:before{display:none}footer{align-items:flex-end}footer a{font-size:12px;gap:8px;min-height:30px}header{font-size:10px}}
+</style>
+<main>
+<canvas aria-hidden="true"></canvas>
+<header><span>TRACK &nbsp; 01</span><button aria-pressed="true" aria-label="切換動態視覺"><svg viewBox="0 0 25 20" stroke="currentColor"><path d="M2 8v4M7 4v12M12 0v20M17 5v10M22 7v6"/></svg><span>Motion on</span></button></header>
+<a id="play" href="https://www.youtube.com/watch?v=CjLbdNGKYgo" target="_blank" rel="noopener" aria-label="在 YouTube 開新分頁聆聽第一首作品"><svg viewBox="0 0 24 28" fill="currentColor"><path d="M1 3Q1 0 4 2L22 13Q24 14 22 15L4 26Q1 28 1 25Z"/></svg><span>LISTEN ↗</span></a>
+<footer><h1>Grover Gao<small>Music</small></h1><a href="https://www.youtube.com/watch?v=CjLbdNGKYgo" target="_blank" rel="noopener">YouTube<svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.4"><path d="M3 17L17 3M4 3H17V16"/></svg></a></footer>
+</main>
+<script>
+const canvas=document.querySelector('canvas'), c=canvas.getContext('2d'),button=document.querySelector('button')
+let w,h,s,t=0,x=0,y=0,dx=0,dy=0,previous=0,frame
+const {sin,cos,PI}=Math
+let moving=!matchMedia('(prefers-reduced-motion: reduce)').matches
+function resize(){
+ w=canvas.clientWidth;h=canvas.clientHeight;s=Math.min(w*.39,h*.32)
+ const scale=Math.min(devicePixelRatio,2)
+ canvas.width=w*scale;canvas.height=h*scale
+ c.setTransform(scale,0,0,scale,w/2,h*.48)
+ draw()
+}
+function draw(){
+ c.clearRect(-w/2,-h*.48,w,h)
+ c.globalCompositeOperation='lighter'
+ const a=t*.24+x*.6,b=t*.37+y*.8
+ c.lineWidth=.62
+ for(let j=0;j<=116;j++){
+  const v=j/116,p=v*PI*2
+  c.beginPath()
+  for(let i=0;i<=320;i++){
+   const u=i/320*2*PI, twist=3*u+a, k=p+1.3*sin(2*u+b)
+   const r=.91+.125*cos(twist)+.09*sin(2*u-b)+(.19+.08*sin(twist))*cos(k)+.085*sin(k+twist)
+   const z=.22*sin(k)+.13*cos(u*3-b)
+   const X=r*cos(u)*(w>h?1.25:1)+z*.42
+   const Y=r*sin(u)*.88+z*(.54+.22*cos(a))-.15*X
+   c.lineTo(X*s,Y*s)
+  }
+  c.strokeStyle='rgba(201,211,238,'+(.105+.16*(.5+.5*cos(p+a)))+')'
+  c.stroke()
+ }
+ c.fillStyle='#dee4ff'
+ for(let i=0;i<1350;i++){
+  const u=i*2.39996+a*.3,r=.87+.39*sin(i*78.54)+.14*cos(3*u+a)+.08*sin(i+b)
+  c.globalAlpha=.14+.45*(.5+.5*sin(i*21+b))
+  const X=r*cos(u)*(w>h?1.25:1),q=i%9===0?1.5:.8
+  c.fillRect(X*s,(r*sin(u)*.9-.15*X)*s,q,q)
+ }
+ c.globalAlpha=1
+}
+function tick(now){
+ if(now-previous>=33){
+ t+=Math.min(60,now-previous)*.001;previous=now
+ x+=(dx-x)*.06;y+=(dy-y)*.06;draw()
+ }
+ frame=requestAnimationFrame(tick)
+}
+function sync(){
+ cancelAnimationFrame(frame)
+ button.setAttribute('aria-pressed',moving)
+ button.querySelector('span').textContent=moving?'Motion on':'Motion off'
+ if(moving)frame=requestAnimationFrame(tick)
+}
+button.onclick=()=>{moving=!moving;sync()}
+addEventListener('pointermove',e=>{dx=e.clientX/w*2-1;dy=e.clientY/h*2-1})
+addEventListener('resize',resize)
+resize();sync()
+</script>
+</html>
