@@ -111,8 +111,8 @@ footer{bottom:5vh;left:auto;align-items:flex-end}
 <button id="transport" aria-label="播放"><svg width="15" viewBox="0 0 24 28" fill="currentColor"><path d="M2 2L23 14 2 26Z"/></svg></button>
 </div></div>
 <nav id="albums" aria-label="專輯"><h2>Albums</h2>
-<button class="album current" aria-expanded="false" aria-controls="set0"><span>叢生</span> <span>Grow thickly</span></button>
 <button class="album" aria-expanded="false" aria-controls="set1"><span>候鳥</span> <span>Migratory bird</span></button>
+<button class="album current" aria-expanded="false" aria-controls="set0"><span>叢生</span> <span>Grow thickly</span></button>
 <button class="album" aria-expanded="false" aria-controls="set2"><span>星流跡</span> <span>Star trail</span></button></nav>
 <div class="social">
 <a href="https://www.youtube.com/watch?v=CjLbdNGKYgo" aria-label="YouTube 叢生" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="4"/><path d="M10 9l5 3-5 3Z" fill="currentColor" stroke="none"/></svg></a>
@@ -249,7 +249,7 @@ function selectAlbum(next){
  const previous=selected
  selected=next
  albumButtons.forEach((btn,i)=>{
-  const panel=$('set'+i)
+  const panel=$(btn.getAttribute('aria-controls'))
   btn.setAttribute('aria-expanded',i===next)
   panel.inert=i!==next
   panel.classList.toggle('active',i===next)
@@ -281,7 +281,7 @@ function choose(btn){
   audio.src=btn.dataset.src
   draw()
   seek.value=0
-  albumButtons.forEach((b,i)=>b.classList.toggle('current',i===(btn===$('song')?0:1)))
+  albumButtons.forEach((b,i)=>b.classList.toggle('current',b.getAttribute('aria-controls')===(btn===$('song')?'set0':'set1')))
  }
  play.click()
 }
@@ -366,7 +366,7 @@ hand.onload=()=>{
 }
 hand.src='./grover.png'
 paper.onload=()=>{if(currentSong===birds[0])draw()}
-paper.src='./flight.webp?v=9'
+paper.src='./flight.webp?v=10'
 const easeFlight=(a,b,u)=>{let q=Math.max(0,Math.min(1,(u-a)/(b-a)));return q*q*(3-2*q)}
 const hazyFrames=[], sketches=[], breeze={x:0,y:0,tx:0,ty:0,p:0,aim:0}
 addEventListener('pointermove',e=>{
@@ -502,7 +502,7 @@ function flight(){
  // Restrict all moving marks to the sheet below the pasted margins.
  wingBounds.length=0
  c.beginPath()
- const edge=[[.063,0],[.053,.09],[.054,.22],[.068,.29],[.067,.42],[.058,.48],[.07,.63],[.066,.76],[.055,.95],[.061,1],[.50,1],[.503,.963],[.728,.909],[.714,.974],[.578,1],[.938,1],[.929,.93],[.903,.84],[.878,.73],[.867,.60],[.872,.51],[.892,.39],[.915,.29],[.939,.16],[.949,.07],[.949,0]]
+ const edge=[[.063,0],[.053,.09],[.054,.22],[.068,.29],[.067,.42],[.058,.48],[.07,.63],[.066,.76],[.055,.95],[.061,1],[.50,1],[.503,.963],[.728,.909],[.714,.974],[.578,1],[.874,1],[.868,.84],[.873,.79],[.861,.72],[.865,.65],[.88,.608],[.864,.536],[.885,.47],[.884,.425],[.899,.37],[.902,.27],[.925,.238],[.941,.114],[.941,0]]
  if(!rows.length)rows.push([0,1,0,h])
  if(rows.length===1){
   for(const [x,y] of edge)c.lineTo(w*x,h*y)
