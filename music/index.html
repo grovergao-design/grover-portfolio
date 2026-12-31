@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#060608">
-<title>Grover Gao — Music</title>
+<title>叢生 Grow thickly — Grover Gao</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#060608;color:#f5f4f2;font:14px "Helvetica Neue",Arial,sans-serif;--pad:clamp(24px,4vw,80px)}
@@ -23,29 +23,104 @@ button svg{width:25px}
 #play:hover,#play:focus-visible{background:#fff;color:black;transform:translate(-50%,-50%) scale(1.09)}
 #play svg{width:26%;margin-left:5%}
 #play span{position:absolute;top:125%;font:10px monospace;letter-spacing:.24em;white-space:nowrap;color:#ddd}
-#player{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:min(90vw,95vh,840px)}
-#stop{margin-left:auto;font:12px monospace;letter-spacing:.1em;text-shadow:0 1px 4px black}
-#screen{background:#000;aspect-ratio:16/9;min-height:200px;box-shadow:0 10px 60px #0009}
-iframe{display:block;border:none;width:100%;height:100%;min-height:200px}
-[hidden]{display:none!important}
-@media(max-height:540px){#player{top:50%;width:min(95vw,140vh);z-index:3}main:has(#player:not([hidden])) :is(header,footer){visibility:hidden}}
-@media(max-width:620px){h1{display:block;font-size:28px}small{margin-top:7px;font-size:12px}small:before{display:none}footer{align-items:flex-end}header{font-size:10px}}
+#track{position:absolute;top:calc(5% + 50px);left:var(--pad);font-size:17px;letter-spacing:.045em}
+[role=status]{font-size:12px;margin-top:6px}
+.controls{display:flex;align-items:center;gap:12px;font:12px monospace;color:#ddd}
+input{appearance:none;height:36px;margin:0;background:linear-gradient(to right,#fff var(--fill,0%),#64646b var(--fill,0%)) center/100% 2px no-repeat;cursor:pointer}
+input::-webkit-slider-thumb{appearance:none;width:10px;height:10px;background:white;border-radius:50%}
+input::-moz-range-thumb{background:white;border:0;width:10px;height:10px;border-radius:50%}
+#seek{width:23vw}#volume{width:7vw;--fill:100%}#mute{padding:0 5px}
+@media(max-width:820px){h1{font-size:26px}small{font-size:12px}footer{align-items:stretch;flex-direction:column;bottom:4%;gap:8px}.controls{gap:8px}#seek{flex:1;min-width:0}#volume{width:16vw}header{font-size:10px}#track{font-size:15px}}
+@media(max-height:540px){footer{bottom:1%;gap:0}h1{font-size:18px}header{top:0}#track{top:40px;font-size:13px}#play{width:52px}}
 </style>
 <main>
 <canvas aria-hidden="true"></canvas>
 <header><span>TRACK &nbsp; 01</span><button aria-pressed="true" aria-label="切換動態視覺"><svg viewBox="0 0 25 20" stroke="currentColor"><path d="M2 8v4M7 4v12M12 0v20M17 5v10M22 7v6"/></svg><span>Motion on</span></button></header>
-<button id="play" aria-label="在本站播放第一首作品" aria-controls="player"><svg viewBox="0 0 24 28" fill="currentColor"><path d="M1 3Q1 0 4 2L22 13Q24 14 22 15L4 26Q1 28 1 25Z"/></svg><span>LISTEN</span></button>
-<section id="player" hidden aria-label="Track 01">
-<button id="stop" aria-label="停止播放並關閉播放器">Close　✕</button>
-<div id="screen"></div>
-</section>
-<footer><h1>Grover Gao<small>Music</small></h1></footer>
+<button id="play" aria-label="播放"><svg viewBox="0 0 24 28" fill="currentColor"><path d="M1 3Q1 0 4 2L22 13Q24 14 22 15L4 26Q1 28 1 25Z"/></svg><span>PLAY</span></button>
+<audio preload="metadata" src="./grow-thickly.mp3"></audio>
+<div id="track">To: [ 叢生 Grow thickly ]<div role="status"></div></div>
+<footer><h1>Grover Gao<small>Music</small></h1>
+<div class="controls"><span id="elapsed">0:00</span><input id="seek" type="range" aria-label="播放進度" min="0" max="268" step=".1" value="0"><span id="duration">4:28</span>
+<button id="mute" aria-label="靜音"><svg viewBox="0 0 24 24" width="21" fill="currentColor"><path d="M2 9h4l6-5v16l-6-5H2Z"/><path id="waves" d="M15 8q4 4 0 8M18 5q7 7 0 14" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><input id="volume" type="range" aria-label="音量" min="0" max="1" step=".01" value="1"></div></footer>
 </main>
 <script>
-const canvas=document.querySelector('canvas'), c=canvas.getContext('2d'),button=document.querySelector('header button')
+const canvas=document.querySelector('canvas'), c=canvas.getContext('2d'),button=document.querySelector('button')
 let w,h,s,t=0,x=0,y=0,dx=0,dy=0,previous=0,frame
 const {sin,cos,PI}=Math
 let moving=!matchMedia('(prefers-reduced-motion: reduce)').matches
+const $=id=>document.getElementById(id)
+const audio=document.querySelector('audio'),play=$('play'),seek=$('seek'),vol=$('volume'),mute=$('mute'),statusBox=document.querySelector('[role=status]')
+let ctx,analyser,gain,bins,low=0,high=0,lastVolume=1
+const triangle=play.querySelector('svg').innerHTML
+function setup(){
+ const Audio=window.AudioContext||window.webkitAudioContext
+ if(!Audio||ctx)return
+ try{
+  ctx=new Audio()
+  gain=ctx.createGain()
+  analyser=ctx.createAnalyser()
+  analyser.fftSize=2048
+  bins=new Uint8Array(analyser.frequencyBinCount)
+  analyser.connect(gain).connect(ctx.destination)
+  ctx.createMediaElementSource(audio).connect(analyser)
+  audio.volume=1
+  gain.gain.value=+vol.value
+ }catch(e){analyser=null;gain=null;audio.volume=+vol.value}
+}
+function clock(sec){return Math.floor(sec/60)+':'+String(Math.floor(sec%60)).padStart(2,'0')}
+function fill(el){el.style.setProperty('--fill',100*el.value/el.max+'%')}
+function progress(){
+ if(Number.isFinite(audio.duration)){
+  seek.max=audio.duration
+  $('duration').textContent=clock(Math.round(audio.duration))
+ }
+ seek.value=audio.currentTime
+ $('elapsed').textContent=clock(audio.currentTime)
+ seek.setAttribute('aria-valuetext',clock(audio.currentTime))
+ fill(seek)
+}
+audio.ontimeupdate=audio.ondurationchange=progress
+seek.oninput=()=>{if(audio.readyState)audio.currentTime=+seek.value;progress()}
+vol.oninput=()=>{
+ const n=+vol.value
+ if(n)lastVolume=n
+ if(gain)gain.gain.setTargetAtTime(n,ctx.currentTime,.012)
+ else audio.volume=n
+ $('waves').style.opacity=n?1:0
+ mute.setAttribute('aria-label',n?'靜音':'取消靜音')
+ fill(vol)
+}
+mute.onclick=()=>{vol.value=+vol.value?0:lastVolume;vol.oninput()}
+function display(){
+ const on=!audio.paused
+ play.querySelector('svg').innerHTML=on?'<path d="M2 2h6v24H2zM15 2h6v24h-6z"/>':triangle
+ play.querySelector('span').textContent=on?'PAUSE':'PLAY'
+ play.setAttribute('aria-label',on?'暫停':'播放')
+}
+audio.onplay=audio.onpause=audio.onended=display
+audio.onwaiting=()=>statusBox.textContent='載入中…'
+audio.onplaying=()=>statusBox.textContent=''
+audio.onerror=()=>statusBox.textContent='無法載入音樂，請再試一次'
+play.onclick=()=>{
+ if(!audio.paused){audio.pause();statusBox.textContent='';return}
+ if(audio.error)audio.load()
+ setup()
+ if(ctx?.state!=='running')ctx?.resume().catch(()=>{})
+ audio.play().catch(e=>{if(e.name!=='AbortError')audio.onerror()})
+}
+function listen(){
+ let bass=0,treble=0
+ if(analyser&&!audio.paused){
+  analyser.getByteFrequencyData(bins)
+  for(let i=1;i<160;i++){
+   const v=bins[i]/255
+   if(i<14)bass+=v*v/13
+   else treble+=v*v/146
+  }
+ }
+ low+=(Math.sqrt(bass)-low)*.18
+ high+=(Math.sqrt(treble)-high)*.22
+}
 function resize(){
  w=canvas.clientWidth;h=canvas.clientHeight;s=Math.min(w*.39,h*.32)
  const scale=Math.min(devicePixelRatio,2)
@@ -57,19 +132,19 @@ function draw(){
  c.clearRect(-w/2,-h*.48,w,h)
  c.globalCompositeOperation='lighter'
  const a=t*.24+x*.6,b=t*.37+y*.8
- c.lineWidth=.62
+ c.lineWidth=.56+high*.66
  for(let j=0;j<=116;j++){
   const v=j/116,p=v*PI*2
   c.beginPath()
   for(let i=0;i<=320;i++){
-   const u=i/320*2*PI, twist=3*u+a, k=p+1.3*sin(2*u+b)
-   const r=.91+.125*cos(twist)+.09*sin(2*u-b)+(.19+.08*sin(twist))*cos(k)+.085*sin(k+twist)
+   const u=i/320*2*PI, twist=3*u+a, k=p+high*.85+1.3*sin(2*u+b)
+   const r=.86+low*.145+.125*cos(twist)+.09*sin(2*u-b)+(.19+.08*sin(twist))*cos(k)+.085*sin(k+twist)
    const z=.22*sin(k)+.13*cos(u*3-b)
    const X=r*cos(u)*(w>h?1.25:1)+z*.42
    const Y=r*sin(u)*.88+z*(.54+.22*cos(a))-.15*X
    c.lineTo(X*s,Y*s)
   }
-  c.strokeStyle='rgba(201,211,238,'+(.105+.16*(.5+.5*cos(p+a)))+')'
+  c.strokeStyle='rgba(201,211,238,'+(.09+high*.23+.16*(.5+.5*cos(p+a)))+')'
   c.stroke()
  }
  c.fillStyle='#dee4ff'
@@ -84,7 +159,7 @@ function draw(){
 function tick(now){
  if(now-previous>=33){
  t+=Math.min(60,now-previous)*.001;previous=now
- x+=(dx-x)*.06;y+=(dy-y)*.06;draw()
+ x+=(dx-x)*.06;y+=(dy-y)*.06;listen();draw()
  }
  frame=requestAnimationFrame(tick)
 }
@@ -97,26 +172,6 @@ function sync(){
 button.onclick=()=>{moving=!moving;sync()}
 addEventListener('pointermove',e=>{dx=e.clientX/w*2-1;dy=e.clientY/h*2-1})
 addEventListener('resize',resize)
-const play=document.querySelector('#play'),player=document.querySelector('#player'),stopButton=document.querySelector('#stop'),screenBox=document.querySelector('#screen')
-play.onclick=()=>{
- const video=document.createElement('iframe')
- video.title='Grover Gao — Track 01'
- video.allow='autoplay; encrypted-media; picture-in-picture; fullscreen'
- video.allowFullscreen=true
- video.referrerPolicy='strict-origin-when-cross-origin'
- video.src='https://www.youtube-nocookie.com/embed/CjLbdNGKYgo?autoplay=1&playsinline=1&rel=0'
- play.hidden=true
- player.hidden=false
- screenBox.replaceChildren(video)
- stopButton.focus()
-}
-stopButton.onclick=()=>{
- screenBox.replaceChildren()
- player.hidden=true
- play.hidden=false
- play.focus()
-}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!player.hidden)stopButton.click()})
 resize();sync()
 </script>
 </html>
