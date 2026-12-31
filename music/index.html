@@ -4,9 +4,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#11221d">
 <title>叢生 Grow thickly — Grover Gao</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@200;300&family=Outfit:wght@200;300&display=swap">
 <style>
 *{box-sizing:border-box}
-body{margin:0;--rail:clamp(92px,8.2vw,144px);--pad:clamp(24px,4vw,85px);font:300 14px 'Helvetica Neue',Arial,sans-serif;background:#101e19;color:ivory;overflow:hidden}
+body{margin:0;--rail:clamp(92px,8.2vw,144px);--pad:clamp(24px,4vw,85px);font:300 14px Outfit,'Noto Sans TC','Hiragino Sans','PingFang TC',sans-serif;letter-spacing:.065em;background:#101e19;color:ivory;overflow:hidden}
 button,input,summary{cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;border:0;background:none;padding:0;margin:0}
 button{display:flex;align-items:center;justify-content:center;min-height:44px;transition:opacity .35s}
 button:hover{opacity:.7}
@@ -25,34 +27,40 @@ aside{width:var(--rail);background:#f7f6ef;color:#20291e;display:flex;flex-direc
 #transport{width:44px}
 nav{left:var(--rail);width:min(390px,100vw - var(--rail));color:#203027;background:#f7f6ef;z-index:2;transform:translateX(-101%);visibility:hidden;transition:transform .6s cubic-bezier(.22,.7,.2,1),visibility .6s;padding:calc(4vh + 7px) 32px 24px 12px;overflow:auto}
 .open nav{transform:none;visibility:visible}
-h2{font:normal 36px Georgia,serif;margin:0 0 10vh}
-summary{list-style:none;font:28px Georgia,serif;padding:12px 0;border-bottom:1px solid #212e2526}
+h2{font-size:36px;font-weight:200;letter-spacing:.1em;margin:0 0 10vh}
+summary{list-style:none;font-size:27px;font-weight:200;padding:12px 0;border-bottom:1px solid #212e2526}
 summary::-webkit-details-marker{display:none}
-summary:after{content:'+';float:right;font:20px Arial}
+summary:after{content:'+';float:right;font-size:20px}
 details[open] summary:after{content:'−'}
 #song{width:100%;gap:15px;padding:20px 0;text-align:left;justify-content:start;font-size:15px}
 #song small{margin-left:auto}
-small{font:11px Arial;letter-spacing:.08em}
+small{font-size:11px;letter-spacing:.08em}
 header,footer{position:absolute;left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;align-items:center}
 header{top:4vh;font-size:clamp(20px,2vw,36px);letter-spacing:-.035em}
 #motion{font-size:12px;letter-spacing:.05em;gap:9px}
 #motion:before{content:'';width:6px;height:6px;border:1px solid;border-radius:50%}
 #motion[aria-pressed=true]:before{background:currentColor}
 footer{bottom:5vh;align-items:flex-end}
-h1{font:normal clamp(36px,5vw,94px)/1.1 Georgia,serif;margin:0;letter-spacing:-.042em}
-h1 span{display:block;font:normal .41em/2.1 'Songti TC','Noto Serif CJK TC',serif;letter-spacing:.32em}
+h1{font-size:clamp(36px,4.6vw,86px);font-weight:200;margin:0;max-width:calc(100% - 170px)}
+.word{display:block;width:100%;height:auto}
+header .word{width:min(50%,clamp(128px,11vw,220px))}
+h1 .word{width:min(7.45em,100%)}
+h1 span{display:block;font-size:.4em;line-height:1.6;margin-bottom:.55em;letter-spacing:.45em}
 #play{position:absolute;top:49%;left:50%;transform:translate(-50%,-50%);border:1px solid #fff9;background:#12261c20;width:clamp(72px,7vw,104px);aspect-ratio:1;border-radius:50%;transition:.6s}
 #play:hover{background:#fff3;opacity:1}
 #play svg{width:20%}
 #play span{display:none}
 .playing #play:not(:hover):not(:focus-visible){opacity:0}
-.sound{display:flex;align-items:center;gap:6px}
+.sound{display:flex;align-items:center;position:relative;flex:none}
 #mute{width:44px}
-#volume{appearance:none;width:72px;height:40px;background:linear-gradient(to right,ivory var(--fill,100%),#fff5 0) center/100% 1px no-repeat}
+#mute svg{width:26px}
+#volume{position:absolute;right:100%;width:100px;appearance:none;height:44px;background:linear-gradient(to right,ivory var(--fill,100%),#fff6 0) center/100% 1px no-repeat;opacity:0;pointer-events:none;transform-origin:right;transform:scaleX(0);transition:opacity .25s,transform .4s cubic-bezier(.22,.7,.2,1);touch-action:none}
+.sound.reveal #volume,.sound:has(:focus-visible) #volume,#volume:active{opacity:1;pointer-events:auto;transform:none}
 #volume::-webkit-slider-thumb{appearance:none;width:6px;height:6px;border-radius:50%;background:ivory}
+#volume::-moz-range-thumb{width:6px;height:6px;border:none;border-radius:50%;background:ivory}
 [role=status]{position:absolute;top:61%;width:100%;text-align:center}
-@media(max-width:700px){body{--rail:60px;--pad:20px}#menu{font-size:10px}footer{flex-direction:column;align-items:start;gap:14px;bottom:3vh}#mute{justify-content:start;width:30px}h1{font-size:clamp(30px,9vw,52px)}nav{padding-right:18px}#song{gap:7px;font-size:13px}#motion{font-size:10px}header{top:3vh}}
-@media(max-height:510px){footer{flex-direction:row;bottom:3vh}h1{font-size:30px}header{top:2vh}#play{width:60px}}
+@media(max-width:700px){body{--rail:60px;--pad:20px}#menu{font-size:10px}footer{flex-direction:column;align-items:start;gap:14px;bottom:3vh}.sound{align-self:flex-end}h1{max-width:100%;font-size:clamp(28px,8vw,52px)}nav{padding-right:18px}#song{gap:7px;font-size:13px}#motion{font-size:10px}header{top:3vh}}
+@media(max-height:510px){footer{flex-direction:row;bottom:3vh}h1{font-size:30px;max-width:calc(100% - 148px)}header{top:2vh}#play{width:60px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <aside>
@@ -65,10 +73,10 @@ h1 span{display:block;font:normal .41em/2.1 'Songti TC','Noto Serif CJK TC',seri
 </nav>
 <main>
 <canvas aria-hidden="true"></canvas>
-<header>Grover Gao<button id="motion" aria-pressed="true">Motion</button></header>
+<header><svg class="word" role="img" aria-label="Grover Gao" viewBox="0 0 253 43" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" fill="none"><path transform="translate(2)" d="M27 6 A15 15 0 1 0 31 17 H19"/><path transform="translate(40)" d="M1 32V12M1 22Q1 12 11 12"/><path transform="translate(56)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0"/><path transform="translate(83)" d="M0 12L10 32 20 12"/><path transform="translate(109)" d="M5 29L18 15A10 10 0 1 0 20 26"/><path transform="translate(136)" d="M1 32V12M1 22Q1 12 11 12"/><path transform="translate(165)" d="M27 6 A15 15 0 1 0 31 17 H19"/><path transform="translate(203)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0V32"/><path transform="translate(230)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0"/></svg><button id="motion" aria-pressed="true">Motion</button></header>
 <button id="play" aria-label="播放"><svg viewBox="0 0 24 28" fill="currentColor"><path d="M2 2L23 14 2 26Z"/></svg><span>PLAY</span></button>
 <div role="status"></div>
-<footer><h1><span>叢生</span>Grow thickly</h1><div class="sound"><button id="mute" aria-label="靜音"><svg viewBox="0 0 24 24" width="21" fill="currentColor"><path d="M2 9h4l6-5v16l-6-5H2Z"/><path id="waves" d="M15 8q4 4 0 8M18 5q7 7 0 14" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><input id="volume" type="range" aria-label="音量" min="0" max="1" step=".01" value="1"></div></footer>
+<footer><h1><span>叢生</span><svg class="word" role="img" aria-label="Grow thickly" viewBox="0 0 264 43" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" fill="none"><path transform="translate(2)" d="M27 6 A15 15 0 1 0 31 17 H19"/><path transform="translate(40)" d="M1 32V12M1 22Q1 12 11 12"/><path transform="translate(56)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0"/><path transform="translate(83)" d="M0 12L8 32 15.5 12 23 32 31 12"/><path transform="translate(133)" d="M4 4V25Q4 32 12 32M0 12H12"/><path transform="translate(151)" d="M1 2V32M1 21C1 9 17 9 17 21V32"/><path transform="translate(175)" d="M1 12V32M1 4V4.7"/><path transform="translate(183)" d="M18 15A10 10 0 1 0 18 29"/><path transform="translate(208)" d="M1 2V32M16 12L2 23 17 32"/><path transform="translate(231)" d="M1 2V26Q1 32 6 32"/><path transform="translate(242)" d="M0 12L10 32M20 12L6 40"/></svg></h1><div class="sound"><button id="mute" aria-label="靜音"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.12" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11H8L14 6V22L8 17H3Z"/><path id="waves" d="M18 10a6 6 0 0 1 0 8M21 7a10 10 0 0 1 0 14"/><path id="silent" opacity="0" d="M18 11L24 17M18 17L24 11"/></svg></button><input id="volume" type="range" aria-label="音量" min="0" max="1" step=".01" value="1"></div></footer>
 <audio preload="metadata" src="./grow-thickly.mp3"></audio>
 </main>
 <script>
@@ -115,11 +123,24 @@ vol.oninput=()=>{
  if(n)lastVolume=n
  if(gain)gain.gain.setTargetAtTime(n,ctx.currentTime,.012)
  else audio.volume=n
+ $('silent').style.opacity=n?0:1
  $('waves').style.opacity=n?1:0
  mute.setAttribute('aria-label',n?'靜音':'取消靜音')
  fill(vol)
 }
-mute.onclick=()=>{vol.value=+vol.value?0:lastVolume;vol.oninput()}
+const sound=mute.parentElement
+let touch=false
+const reveal=on=>sound.classList.toggle('reveal',on)
+mute.onpointerenter=e=>{if(e.pointerType==='mouse')reveal(true)}
+mute.onpointerdown=e=>{touch=e.pointerType!=='mouse'}
+sound.onpointerleave=e=>{if(e.pointerType==='mouse'&&!e.buttons)reveal(false)}
+document.addEventListener('pointerdown',e=>{if(!sound.contains(e.target))reveal(false)})
+document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&!sound.matches(':hover'))reveal(false)})
+sound.onkeydown=e=>{if(e.key==='Escape'){reveal(false);mute.blur();vol.blur()}}
+mute.onclick=e=>{
+ if(touch&&e.detail&&!sound.classList.contains('reveal')){reveal(true);return}
+ vol.value=+vol.value?0:lastVolume;vol.oninput()
+}
 function display(){
  const on=!audio.paused
  play.querySelector('svg').innerHTML=on?'<path d="M2 2h6v24H2zM15 2h6v24h-6z"/>':triangle
