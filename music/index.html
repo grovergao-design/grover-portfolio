@@ -669,6 +669,28 @@ function flight(){
  c.restore()
 }
 
+// Broken charcoal arcs, seed heads, and dry lines. Keep the paper visible.
+const grasses=new Map()
+function sprig(type,pale){
+ const key=type+4*Number(pale)
+ if(grasses.has(key))return grasses.get(key)
+ seed=384+type
+ const g=surface(194,212), colors=pale?['#fffee4','#d3e6c7','#eee8cf']:['#2a433b','#5e8260','#8d9c5e']
+ for(let i=0;i<[5,4,10,7][type];i++){
+  const X=94+36*(rand()-.5),rise=(.5+rand()*.48)*185,bend=(rand()-.5)*104
+  const col=colors[i%3]
+  let px=X,py=210
+  for(let j=1;j<=24;j++){
+   const q=j/24
+   let xx=X+bend*q+([35,-19,12,31][type])*q*q+sin(q*6+i)*(type===2?3:1),yy=210-rise*q
+   if(type!==3||j%5!==0)pencil(g,px,py,xx,yy,[4,2,2.8,4][type]*(1.24-.57*q),col)
+   if(type===1&&j>=18)pencil(g,xx,yy,xx+(j%2?9:-9),yy-14,4,col)
+   if(type===0)pencil(g,px+8*sin(q*3),py,xx+8*sin(q*3),yy,4,col,.64)
+   px=xx;py=yy
+  }
+ }
+ grasses.set(key,g.canvas);return g.canvas
+}
 const brushes=new Map()
 function chalk(color){
  if(brushes.has(color))return brushes.get(color)
@@ -740,7 +762,7 @@ function pocky(blink){
 }
 function layout(){
  const cols=w<h*.87?2:w<h*1.16?3:4,rows=12/cols
- bed=surface();bed.fillStyle='#f3f3da';bed.fillRect(0,0,w,h)
+ bed=surface();bed.fillStyle='#f5f5ef';bed.fillRect(0,0,w,h)
  cells=[];tufts=[];seed=273
  for(let i=0;i<12;i++){
   const x=Math.round(i%cols*w/cols),y=Math.round(Math.floor(i/cols)*h/rows)
@@ -751,11 +773,11 @@ function layout(){
    const sw=field.naturalWidth/4,sh=field.naturalHeight/3
    bed.drawImage(field,slot%4*sw,Math.floor(slot/4)*sh,sw,sh,x,y,W,H)
   }
-  tufts.push(Array.from({length:68},()=>[rand(),rand(),rand(),rand()]))
+  tufts.push(Array.from({length:19},()=>[rand(),rand(),rand(),rand()]))
  }
 }
 field.onload=()=>{layout();draw()}
-field.src='./meadow.webp'
+field.src='./meadow.webp?v=2'
 function meadow(){
  const u=moving?(audio.currentTime||0)*268/(audio.duration||267.755):255
  const E=(a,b)=>easeFlight(a,b,u)
@@ -794,10 +816,10 @@ function meadow(){
   if(i===6){
    const k=E(5,222),height=57*Math.sqrt(k),X=gust*height+sin(t)*1.4
    petal(-6,35,1.1,12,5,'#91683a','#614332')
-   c.strokeStyle='#61863c';c.lineWidth=2;c.beginPath();c.moveTo(0,30);c.quadraticCurveTo(-5,30-height*.6,X,30-height);c.stroke()
+   c.strokeStyle='#49694d';c.lineWidth=2;c.beginPath();c.moveTo(0,30);c.quadraticCurveTo(-5,30-height*.6,X,30-height);c.stroke()
    for(let j=0;j<26;j++){
     const grow=E(9+j*7,39+j*7),a=(.85+.47*sin(j*7.1))*(j%2?1:-1)
-    if(grow)petal(X*j/30-2,29-j/29*height,a+gust,(37-j*.84)*grow,(5.1+1.5*cos(j))*grow,['#7da84b','#a5c857','#628d47','#92b966'][j%4],'#48753489')
+    if(grow)petal(X*j/30-2,29-j/29*height,a+gust,(37-j*.84)*grow,(5.1+1.5*cos(j))*grow,['#5b8065','#a2b876','#346151','#7ba585'][j%4],'#48753489')
    }
    bloom(X,30-height,E(225,258)*1.02)
   }else{
@@ -807,14 +829,20 @@ function meadow(){
     c.globalAlpha=Math.min(1,open*2)
     const xx=24*sin(i*11),yy=13*cos(i*5)
     c.strokeStyle='#648239';c.lineWidth=1.2;c.beginPath();c.moveTo(xx-5,yy+21);c.lineTo(xx,yy);c.stroke()
-    petal(xx-3,yy+16,-1.1,13,3,'#97bd4b','#6b9535');bloom(xx,yy,.55*open);c.globalAlpha=1
+    petal(xx-3,yy+16,-1.1,13,3,'#719269','#6b9535');bloom(xx,yy,.55*open);c.globalAlpha=1
    }
   }
+  const lightField=[0,7,9,11].includes(i)
+  const mode=[0,1,2,3,0,0,1,2,1,3,3,0][i]
   for(const [a,b,d,e] of tufts[i]){
-   const xx=(a-.5)*span,yy=floor-(b*7)
-   const L=(5+15*d+presence*10)*(.77+.36*E(8,180)),lean=sin(i*4)*.55+gust+.12*sin(t*1.7+xx*.05)+e*.32
-   c.globalAlpha=(.19+.13*(i%3)+.52*presence)*(.58+e*.42)
-   petal(xx,yy+5,lean,L,.45+e*2.6,['#659443','#c0d86b','#86ae4c','#e6ed9e'][Math.floor(b*4)],'#70944455')
+   const xx=(a-.5)*span
+   const L=(10+d*15+presence*12)*(.78+.34*E(8,180))
+   const lean=gust+.11*sin(t*1.45+xx*.048+i)+[.54,-.23,.04,-.58][mode]+(e-.5)*.72
+   c.save()
+   c.translate(xx,floor+1+b*3);c.rotate(lean)
+   c.globalAlpha=(.12+.15*sin(i+2)**2+.69*presence)*(.62+e*.38)
+   c.drawImage(sprig(mode,lightField&&b<.73),-L*.47,-L,L*.94,L*1.04)
+   c.restore()
   }
   c.restore()
  }
