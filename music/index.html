@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="zh-Hant">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#11221d">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
 <title>叢生 Grow thickly — Grover Gao</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@200;300&family=Outfit:wght@200;300&display=swap">
@@ -104,20 +104,67 @@ main:before{display:none}
 #volume{background:linear-gradient(to top,#243538 var(--fill,100%),#24353840 0) center/1px 100% no-repeat}
 #volume::-webkit-slider-thumb{background:#243538}
 #volume::-moz-range-thumb{background:#243538}
+#menuKey,#now,#veil{display:none}
+@media(max-width:900px){
+ body{--bar:calc(76px + env(safe-area-inset-bottom));--rail:0px;--pad:15px;height:100dvh;background:#fff}
+ main{inset:0 0 var(--bar);touch-action:none}
+ .mast{padding-inline:max(5vw,env(safe-area-inset-left))!important}
+ #menuKey{right:max(calc(5vw - 9px),env(safe-area-inset-right))!important}
+ #transport{right:calc(max(5vw,env(safe-area-inset-right)) + 49px)!important}
+ footer{bottom:10px}
+ #mute svg{width:21px}
+ #play{width:60px}
+ .playing #play{opacity:0;pointer-events:none}
+ aside{position:fixed;inset:auto 0 0;width:100%;height:var(--bar);background:white;padding:0;overflow:visible;display:block;z-index:5}
+ .mast{margin:0;min-height:0;height:76px;display:flex;align-items:center;padding:0 5vw}
+ .word{transform:none;position:static;width:114px;max-width:33vw}
+ .player{position:static;display:block}
+ #seek{position:absolute;left:0;top:-13px;writing-mode:horizontal-tb;width:100%;height:28px;background:linear-gradient(to right,#314d3b var(--fill,0%),#dde1da 0) center/100% 2px no-repeat}
+ #seek::-webkit-slider-thumb{width:7px;height:7px}
+ #transport{position:absolute;right:calc(5vw + 49px);top:16px;gap:7px;color:white;width:85px;min-height:44px;isolation:isolate;font-size:11px;letter-spacing:.08em}
+ #transport:before{content:'';position:absolute;inset:8px 0;border-radius:20px;z-index:-1;background:#202821}
+ #transport svg{width:9px}
+ #transport:after{content:'Play'}
+ .playing #transport:after{content:'Pause'}
+ #now{display:block;text-align:left;font-size:12px;letter-spacing:.045em;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:calc(90vw - 146px);line-height:19px;margin-top:5px}
+ #now time{font:11px Outfit,sans-serif;color:#69736b;margin-left:9px;font-variant-numeric:tabular-nums}
+ #menuKey{display:flex;position:absolute;top:16px;right:calc(5vw - 9px);width:44px;flex-direction:column;gap:6px}
+ #menuKey i{display:block;width:24px;height:1px;background:currentColor;transition:transform .35s}
+ .browsing #menuKey i:first-child{transform:translateY(3.5px) rotate(45deg)}
+ .browsing #menuKey i:last-child{transform:translateY(-3.5px) rotate(-45deg)}
+ #drawer,#sheet{position:fixed;inset:auto 0 var(--bar);width:100%;border:0;background:#fff;visibility:hidden;pointer-events:none;clip-path:inset(100% 0 0);transition:clip-path .42s var(--ease),visibility 0s .42s}
+ #drawer{padding:28px 9vw 22px;max-height:calc(100dvh - var(--bar));overflow:auto;border-bottom:1px solid #eee}
+ .browsing #drawer,#sheet.shown{clip-path:inset(0);visibility:visible;pointer-events:auto;transition:clip-path .58s var(--ease)}
+ #albums{min-height:0}
+ #albums h2{margin-bottom:12px}
+ .album{display:flex;align-items:baseline;justify-content:start;gap:16px;font-size:18px;padding:12px 0}
+ .album:before{top:23px;left:-14px}
+ .album span+span{font-size:14px;letter-spacing:.03em}
+ .social{margin:12px 0 0 -9px}
+ .credit{position:absolute;bottom:36px;right:8vw;font-size:10px}
+ #sheet{z-index:6;--space:9vw;height:min(74dvh,calc(100dvh - var(--bar)));border-bottom:1px solid #eee}
+ .panel{padding:26px var(--space) 20px}
+ .panel h3{margin-bottom:18px}
+ #close{top:18px;right:6vw}
+ .list button.track{font-size:15px;padding:9px 4px}
+ #shade{display:none}
+ #veil{display:block;position:fixed;inset:0 0 var(--bar);z-index:4;visibility:hidden;opacity:0;background:#233c291c;backdrop-filter:blur(2px);transition:opacity .4s,visibility 0s .4s}
+ .browsing #veil{opacity:1;visibility:visible;transition:opacity .4s}
+}
 </style>
-<aside>
-<div class="mast"><svg class="word" role="img" aria-label="Grover Gao" viewBox="0 0 253 43" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" fill="none"><path transform="translate(2)" d="M27 6 A15 15 0 1 0 31 17 H19"/><path transform="translate(40)" d="M1 32V12M1 22Q1 12 11 12"/><path transform="translate(56)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0"/><path transform="translate(83)" d="M0 12L10 32 20 12"/><path transform="translate(109)" d="M5 29L18 15A10 10 0 1 0 20 26"/><path transform="translate(136)" d="M1 32V12M1 22Q1 12 11 12"/><path transform="translate(165)" d="M27 6 A15 15 0 1 0 31 17 H19"/><path transform="translate(203)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0V32"/><path transform="translate(230)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0"/></svg><div class="player">
+<div id="veil"></div><aside>
+<div class="mast"><div><svg class="word" role="img" aria-label="Grover Gao" viewBox="0 0 253 43" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" fill="none"><path transform="translate(2)" d="M27 6 A15 15 0 1 0 31 17 H19"/><path transform="translate(40)" d="M1 32V12M1 22Q1 12 11 12"/><path transform="translate(56)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0"/><path transform="translate(83)" d="M0 12L10 32 20 12"/><path transform="translate(109)" d="M5 29L18 15A10 10 0 1 0 20 26"/><path transform="translate(136)" d="M1 32V12M1 22Q1 12 11 12"/><path transform="translate(165)" d="M27 6 A15 15 0 1 0 31 17 H19"/><path transform="translate(203)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0V32"/><path transform="translate(230)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0"/></svg><div id="now"><span id="songName">叢生</span><time id="elapsed">0:00</time></div></div><button id="menuKey" aria-controls="drawer" aria-label="專輯選單" aria-expanded="false"><i></i><i></i></button><div class="player">
 <input id="seek" type="range" min="0" max="268" step=".1" value="0" aria-label="播放進度" aria-orientation="vertical">
 <button id="transport" aria-label="播放"><svg width="15" viewBox="0 0 24 28" fill="currentColor"><path d="M2 2L23 14 2 26Z"/></svg></button>
 </div></div>
-<nav id="albums" aria-label="專輯"><h2>Albums</h2>
+<div id="drawer"><nav id="albums" aria-label="專輯"><h2>Albums</h2>
 <button class="album" aria-expanded="false" aria-controls="set1"><span>候鳥</span> <span>Migratory bird</span></button>
 <button class="album current" aria-expanded="false" aria-controls="set0"><span>叢生</span> <span>Grow thickly</span></button>
 <button class="album" aria-expanded="false" aria-controls="set2"><span>星流跡</span> <span>Star trail</span></button></nav>
 <div class="social">
 <a href="https://www.youtube.com/watch?v=CjLbdNGKYgo" aria-label="YouTube 叢生" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="4"/><path d="M10 9l5 3-5 3Z" fill="currentColor" stroke="none"/></svg></a>
 <span role="img" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.5" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></span>
-</div><small class="credit">© 2026 Grover Gao</small></aside>
+</div><small class="credit">© 2026 Grover Gao</small></div></aside>
 <section id="sheet" aria-label="曲目" inert>
 <button id="close" aria-label="關閉曲目"><svg width="18" viewBox="0 0 18 18" stroke="currentColor"><path d="M2 2L16 16M16 2L2 16"/></svg></button>
 <section class="panel" id="set0" inert><h3>叢生<span>Grow thickly</span></h3><div class="list"><button class="track" id="song" aria-label="播放 叢生 Grow thickly"><span>叢生<span lang="en">Grow thickly</span></span></button></div></section>
@@ -177,7 +224,7 @@ function progress(){
   seek.max=audio.duration
  }
  seek.value=audio.currentTime
- seek.title=clock(audio.currentTime)
+ seek.title=clock(audio.currentTime);$('elapsed').textContent=seek.title
  seek.setAttribute('aria-valuetext',clock(audio.currentTime))
  fill(seek)
 }
@@ -244,6 +291,21 @@ $('transport').onclick=()=>play.click()
 const albumButtons=[...document.querySelectorAll('.album')]
 const sheet=$('sheet')
 let selected=-1
+const compact=matchMedia('(max-width:900px)')
+const menuKey=$('menuKey'),drawer=$('drawer')
+function browse(open){
+ if(selected>=0)selectAlbum(-1)
+ document.body.classList.toggle('browsing',open)
+ menuKey.setAttribute('aria-expanded',String(open))
+ menuKey.setAttribute('aria-label',open?'關閉選單':'專輯選單')
+ document.querySelector('main').inert=open
+ drawer.inert=false
+ if(!open&&compact.matches)menuKey.focus({preventScroll:true})
+}
+menuKey.onclick=()=>browse(!document.body.classList.contains('browsing'))
+$('veil').onclick=()=>browse(false)
+compact.addEventListener('change',()=>{browse(false);resize()})
+
 document.querySelectorAll('.list').forEach(list=>Array.from(list.children).forEach((row,i)=>row.style.setProperty('--delay',(240+Math.min(i,10)*38)+'ms')))
 function selectAlbum(next){
  const previous=selected
@@ -257,15 +319,16 @@ function selectAlbum(next){
  })
  sheet.classList.toggle('shown',next>=0)
  sheet.inert=next<0
- document.querySelector('main').inert=next>=0
+ drawer.inert=compact.matches&&next>=0
+ document.querySelector('main').inert=next>=0||document.body.classList.contains('browsing')
  if(next<0&&previous>=0)albumButtons[previous].focus({preventScroll:true})
 }
 albumButtons.forEach((btn,i)=>btn.onclick=e=>{
  selectAlbum(selected===i?-1:i)
- if(e.detail===0&&selected>=0)$('close').focus()
+ if((compact.matches||e.detail===0)&&selected>=0)$('close').focus()
 })
 $('close').onclick=$('shade').onclick=()=>selectAlbum(-1)
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selected>=0)selectAlbum(-1)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(selected>=0)selectAlbum(-1);else if(compact.matches)browse(false)}})
 const birds=[...document.querySelectorAll('#set1 [data-src]')]
 let currentSong=$('song'),handoff=false,previousPage=null
 currentSong.dataset.src='./grow-thickly.mp3'
@@ -283,7 +346,7 @@ function choose(btn){
   currentSong=btn
   btn.setAttribute('aria-current','true')
   const name=btn.querySelector('span').firstChild.textContent
-  document.title=name+' — Grover Gao'
+  $('songName').textContent=name;document.title=name+' — Grover Gao'
   audio.src=btn.dataset.src
   audio.load?.()
   draw()
@@ -292,7 +355,7 @@ function choose(btn){
  }
  play.click()
 }
-for(const btn of [$('song'),...birds])btn.onclick=()=>{choose(btn);selectAlbum(-1)}
+for(const btn of [$('song'),...birds])btn.onclick=()=>{choose(btn);if(compact.matches)browse(false);else selectAlbum(-1)}
 audio.addEventListener('ended',()=>{
  const index=birds.indexOf(currentSong)
  if(index>=0&&birds[index+1])choose(birds[index+1])
@@ -309,6 +372,7 @@ function surface(W=w,H=h){
  const d=document.createElement('canvas');d.width=W;d.height=H;return d.getContext('2d')
 }
 function resize(){
+ seek.setAttribute('aria-orientation',compact.matches?'horizontal':'vertical')
  seed=279
  const ratio=Math.min(devicePixelRatio,1.6,1750/canvas.clientWidth,1450/canvas.clientHeight)
  w=canvas.width=Math.round(canvas.clientWidth*ratio);h=canvas.height=Math.round(canvas.clientHeight*ratio);s=Math.min(h,w*1.35)
@@ -426,6 +490,14 @@ function goose(X,Y,size,phase,angle,opacity,key){
 // Skyline sampled along the blue collage in flight.webp (1586 × 992), including the film below.
 const photoEdge=[[108,791],[112,789],[116,788],[120,789],[124,790],[128,784],[132,790],[136,782],[140,779],[144,773],[148,770],[152,767],[156,766],[160,766],[164,767],[168,761],[172,762],[176,759],[180,759],[184,758],[188,758],[192,757],[196,751],[200,751],[204,750],[208,750],[212,750],[216,749],[220,749],[224,747],[228,744],[232,744],[236,744],[240,744],[244,745],[248,746],[252,747],[256,746],[260,746],[264,746],[268,746],[272,747],[276,749],[280,752],[284,752],[288,753],[292,754],[296,755],[300,756],[304,757],[308,758],[312,760],[316,759],[320,759],[324,760],[328,760],[332,765],[336,765],[340,763],[344,763],[348,764],[352,766],[356,767],[360,769],[364,770],[368,770],[372,769],[376,768],[380,769],[384,770],[388,769],[392,768],[396,767],[400,766],[404,766],[408,764],[412,762],[416,762],[420,762],[424,761],[428,760],[432,760],[436,760],[440,760],[444,761],[448,761],[452,761],[456,760],[460,759],[464,758],[468,758],[472,758],[476,755],[480,753],[484,752],[488,752],[492,751],[496,752],[500,752],[504,752],[511,758],[519,751],[515,759],[511,763],[506,767],[505,771],[505,775],[499,779],[499,783],[498,787],[497,791],[497,795],[498,799],[498,803],[497,807],[498,811],[500,815],[499,819],[496,823],[496,827],[497,831],[496,835],[496,839],[498,843],[498,846],[478,849],[473,900],[289,875],[214,871],[154,873],[111,877]]
 // One square repeat for both strips, independent of the paper's aspect ratio.
+// On shallow screens only extend the blank central paper. Keep both collages at print proportions.
+function paperX(a){
+ const natural=h*1586/992
+ if(!compact.matches||w<=natural)return a*w
+ if(a<=.45)return a*natural
+ if(a>=.49)return w-(1-a)*natural
+ return .45*natural+(a-.45)*(w-.96*natural)/.04
+}
 let tapeLayer
 function tape(rows){
  if(!tapeLayer||tapeLayer.width!==w||tapeLayer.height!==h){
@@ -456,14 +528,14 @@ function tape(rows){
     const v=992*(a+(b-a)*(y-start)/(end-start))
     let j=1;while(j<profile.length-1&&profile[j][0]<v)j++
     const [y0,x0]=profile[j-1],[y1,x1]=profile[j]
-    g.lineTo((x0+(x1-x0)*(v-y0)/(y1-y0)+random()*4-2)*w/1586,y)
+    g.lineTo(paperX((x0+(x1-x0)*(v-y0)/(y1-y0)+random()*4-2)/1586),y)
    }
   }
   g.lineTo(0,h);g.closePath();print(0)
   const scale=rows.length===1?h/992:(h-rows.at(-1)[2])/(.46*992)
   g.beginPath()
-  for(const [a,b] of [[793,992],[800,956],[1156,906],[1144,928],[1140,951],[1151,967],[958,992]])g.lineTo(a*w/1586,h-(992-b)*scale)
-  g.closePath();print(-Math.atan2(50*scale,356*w/1586))
+  for(const [a,b] of [[793,992],[800,956],[1156,906],[1144,928],[1140,951],[1151,967],[958,992]])g.lineTo(paperX(a/1586),h-(992-b)*scale)
+  g.closePath();print(-Math.atan2(50*scale,paperX(.8)-paperX(.8-356/1586)))
   tapeLayer=g.canvas
  }
  c.drawImage(tapeLayer,0,0)
@@ -476,7 +548,7 @@ function flight(){
  const outro=1-easeFlight(195,201.5,u)
  const reveal=handoff?easeFlight(0,4.5,elapsed):1
  const E=(a,b)=>easeFlight(a,b,u),leave=E(14,60),open=E(80,108),quiet=E(176,195)
- const unit=Math.min(w*1.24,h*1.48,w+Math.max(0,h-w)*.22),size=unit*(.112+.074*leave+.035*open-.153*quiet)
+ const portraitView=h>w*1.16,unit=Math.min(w*1.24,h*1.48,w+Math.max(0,h-w)*.22),size=unit*(portraitView?1.30:1)*(.112+.074*leave+.035*open-.153*quiet)
  const pulse=moving?low:0, air=moving?high:0
  c.save();c.fillStyle='#f6f5f2';c.fillRect(0,0,w,h)
  const b=breeze
@@ -485,7 +557,19 @@ function flight(){
  const rows=[]
  if(paper.naturalWidth){
   const W=paper.naturalWidth,H=paper.naturalHeight,scale=Math.min(h,w*H/W)
-  if(scale===h)c.drawImage(paper,0,0,w,h)
+  if(scale===h){
+   for(const [a,b] of [[0,.45],[.45,.49],[.49,1]]){
+    const x=Math.round(paperX(a)),right=Math.round(paperX(b))
+    if(a===.45&&w>h*W/H){
+     const strip=Math.max(1,Math.round(.04*h*W/H))
+     for(let left=x,n=0;left<right;left+=strip,n++){
+      const len=Math.min(strip,right-left)
+      c.save();c.translate(left+(n%2?len:0),0);c.scale(n%2?-1:1,1)
+      c.drawImage(paper,(n%2?b-.04*len/strip:a)*W,0,.04*W*len/strip,H,0,0,len,h);c.restore()
+     }
+    }else c.drawImage(paper,a*W,0,(b-a)*W,H,x,0,right-x,h)
+   }
+  }
   else{
    const top=Math.round(scale*.32),bottom=Math.round(scale*.46)
    c.drawImage(paper,0,0,w,h)
@@ -505,13 +589,13 @@ function flight(){
   }
  }
  if(lettering){
-  const sw=Math.min(w*.155,h*.22)
-  c.drawImage(lettering,w*.105,h*.085,sw,sw*260/410)
+  const sw=Math.min(w*(portraitView?.21:.155),h*.22)
+  c.drawImage(lettering,paperX(.105),h*(portraitView?.047:.085),sw,sw*260/410)
  }
  if(titleInk.naturalWidth){
-  const sw=Math.min(w*.31,h*.52),sh=sw*435/964
+  const sw=Math.min(w*(portraitView?.375:.31),h*.52),sh=sw*435/964
   c.save();c.globalCompositeOperation='multiply'
-  c.drawImage(titleInk,0,120,964,435,w*.88-sw,h-sh-.038*Math.min(h,w*.626),sw,sh)
+  c.drawImage(titleInk,0,120,964,435,paperX(.88)-sw,h-sh-.038*Math.min(h,w*.626),sw,sh)
   c.restore()
  }
  // Restrict all moving marks to the sheet below the pasted margins.
@@ -520,7 +604,7 @@ function flight(){
  const edge=[[.063,0],[.053,.09],[.054,.22],[.068,.29],[.067,.42],[.058,.48],[.07,.63],[.066,.76],[.055,.95],[.061,1],[.50,1],[.503,.963],[.728,.909],[.714,.974],[.578,1],[.874,1],[.868,.84],[.873,.79],[.861,.72],[.865,.65],[.88,.608],[.864,.536],[.885,.47],[.884,.425],[.899,.37],[.902,.27],[.925,.238],[.941,.114],[.941,0]]
  if(!rows.length)rows.push([0,1,0,h])
  if(rows.length===1){
-  for(const [x,y] of edge)c.lineTo(w*x,h*y)
+  for(const [x,y] of edge)c.lineTo(paperX(x),h*y)
  }else{
   const left=edge.slice(0,10)
   function trace(points,reverse){
@@ -543,14 +627,14 @@ function flight(){
  const photoH=rows.length===1?h:(h-rows.at(-1)[2])/.46
  c.beginPath();c.rect(0,0,w,h)
  for(let j=0;j<photoEdge.length;j++){
-  const [px,py]=photoEdge[j],X=px*w/1586,Y=h-photoH*(1-py/992)
+  const [px,py]=photoEdge[j],X=paperX(px/1586),Y=h-photoH*(1-py/992)
   if(j===0)c.moveTo(X,Y)
   else c.lineTo(X,Y)
  }
  c.closePath();c.clip('evenodd')
  c.globalCompositeOperation='multiply'
  const ox=w*(-.035+intro*(.475+.15*leave+.04*sin(u*.17)+.22*quiet+.3*E(193,201)))
- const path=q=>h*(.46+.028*sin(q*.31)+easeFlight(14,62,q)*(.121*sin(q*.135)+.035*cos(q*.36))-.17*easeFlight(180,200,q))
+ const path=q=>h*((portraitView?.49:.46)+.028*sin(q*.31)+easeFlight(14,62,q)*((portraitView?.082:.121)*sin(q*.135)+.035*cos(q*.36))-.17*easeFlight(180,200,q))
  const oy=path(u),step=w*.055
  function line(points,color,width,alpha,dash=[]){
   c.beginPath();c.setLineDash(dash);c.strokeStyle=color;c.lineWidth=width;c.globalAlpha=alpha*reveal*outro
@@ -604,7 +688,7 @@ function flight(){
   
  }
  // Five uneven passes with independent pencil pressure and breathing room.
- const gap=Math.min(h*.024,unit*.024)*(1.32-.42*leave)
+ const gap=Math.min(h*.024,unit*(portraitView?.03:.024))*(1.32-.42*leave)
  function staff(a,j){
   const q=u+(a-ox)/step,l=a/w
   return path(q)+j*gap*(1+.11*sin(13*l+q*.11))+
@@ -658,18 +742,18 @@ function flight(){
  // Familiar formation, then a study of successive wing positions.
  for(let i=0;i<10;i++){
   let a=w*([.115,.179,.266,.327,.395,.555,.64,.765,.827,.94][i]+.017*sin(u*.21+i)),b=h*(.46-.145*leave+.052*sin(i*4.14)+.018*cos(u*.17+i))+unit*.008*sin(f*2+i)
-  if(u>=84)continue
+  if(u>=84||(portraitView&&i%2))continue
   if(handoff)a-=w*(1-easeFlight(i*.2,8+i*.26,elapsed))
   const clearance=easeFlight(.5,.9,Math.hypot((a-ox)/size,(b-oy)/size))
   goose(a,b,unit*(.071-.043*leave)*(.94+.22*sin(i*7)),f*4.6-i*.8,0,(.74-.43*leave)*(1-E(52,84))*clearance*reveal,i+1)
  }
  const phase=q=>q*4.6+.95*sin(q*1.1)+.24*sin(q*.42)
- for(let i=5;i>=0;i--){
+ for(let i=portraitView?3:5;i>=0;i--){
   if(i&&leave<.01)continue
   const q=u-i*1.87
   const tilt=Math.atan2(path(q+.12)-path(q-.12),step*.24)*.44
   const beat=phase(f-i*.23)
-  goose(ox-i*w*.103,path(q)+size*.026*sin(beat-1),size*(1-i*.115),beat,tilt,i?leave*(.45-.075*i)*(1-quiet):.96,21+i)
+  goose(ox-i*w*(portraitView?.142:.103),path(q)+size*.026*sin(beat-1),size*(1-i*.115),beat,tilt,i?leave*(.45-.075*i)*(1-quiet):.96,21+i)
  }
  // Brief, staggered low passes. Song time keeps them deterministic after a seek.
  const passes=[[9,9,2],[38,8,3],[74,10,2],[103,8,3],[137,11,2],[166,8,3]]
@@ -679,7 +763,7 @@ function flight(){
    const v=(u-start-[0,1.54,3.12][n])/(duration+n*.26)
    if(v<=0||v>=1)continue
    const a=1.56*v-.28,z=.5+.5*sin(start+n*4.7)
-   const y=.86-.09*v+.042*sin(v*6+start)+[0,-.084,.047][n]
+   const y=(portraitView?.815:.86)-.09*v+.042*sin(v*6+start)+[0,-.084,.047][n]
    const alpha=easeFlight(0,.19,v)*(1-easeFlight(.8,1,v))
    goose(a*w,y*h,unit*(.214+.080*z),f*(3.1+.44*z)+n*1.9,-.11+.12*cos(v*6+start),alpha*(.24+.13*z),50+n)
   }
@@ -805,53 +889,44 @@ function wax(col,kind,variant=0){
 // Individual charcoal drawings for the spine ring, white tummy, ears and limbs.
 function portrait(part){
  const g=surface(320,320);g.scale(2,2);g.translate(80,80);seed=102
- const cocoa='#494039',cream='#fffdf2'
- function path(x,y,a,b,color,w=1.6,opacity=1){pencil(g,x,y,a,b,w,color,opacity)}
- function oval(x,y,rx,ry,col,outline){
-  // The paper shows between graphite hatch marks.
-  g.save();g.beginPath();g.ellipse(x,y,rx,ry,0,0,PI*2);g.clip()
-  g.fillStyle=col===cream?cream:'#fff8e6';g.globalAlpha=.9;g.fillRect(x-rx,y-ry,rx*2,ry*2)
-  for(let k=0;k<rx*5+20;k++){
-   const X=x+(rand()*2-1)*rx,Y=y+(rand()*2-1)*ry
-   path(X-rx*.3,Y+ry*.33,X+rx*.3,Y-ry*.33,col===cream?'#a77c66':col,1.4,col===cream?.08:.72)
+ const dark='#392e32'
+ function line(points,r=2.5,col=dark,opacity=1){
+  for(let j=2;j<points.length;j+=2)for(let k=0;k<3;k++)pencil(g,...points.slice(j-2,j+2),r,col,opacity)
+ }
+ function dot(x,y,r){
+  for(let j=-r;j<=r;j++)line([x-Math.sqrt(r*r-j*j),y+j,x+Math.sqrt(r*r-j*j),y+j],1.2)
+ }
+ function rub(path,col){
+  g.save();g.clip(new Path2D(path));g.fillStyle=col;g.globalAlpha=.95;g.fillRect(-80,-80,160,160)
+  for(let j=0;j<260;j++){
+   const a=rand()*160-80,b=rand()*160-80
+   pencil(g,a,b,a+18,b-24,2.7,j%2?'#fffbee':'#886054',.15)
   }
   g.restore()
-  for(let j=0;j<62;j++){
-   const a=j*PI/31,r=rand()*1.35
-   if(rand()<.16&&rx>10)continue
-   path(x+rx*cos(a),y+ry*sin(a),x+(rx+r)*cos(a+.16),y+(ry+r)*sin(a+.16),outline||col,1.1+rand()*.7,.78)
-  }
  }
- if(part==='body'){
-  oval(0,3,49,58,'#847362',cocoa)
-  for(let j=0;j<133;j++){
-   let a=j*2.4,X=cos(a),Y=sin(a),l=rand()*13
-   path(41*X,4+47*Y,(49+l)*X-7*Y,3+(56+l)*Y+6*X,[cocoa,'#f4e6c6','#332923','#856858'][j%4],1.1+rand()*.83,.94)
-  }
-  oval(0,7,43,48,cream,'#827263')
-  for(let j=0;j<130;j++){
-   const a=j*.81,x=34*cos(a)*rand(),y=6+40*sin(a)*rand()
-   path(x,y,x+7,y-5,'#c69166',2,.09)
-  }
- }else if(part==='paw'){
-  oval(0,5,4.5,9,'#e9c7a8','#a78269')
-  for(let j=-2;j<=2;j+=2)path(j,10,j,14,cocoa,1,.7)
- }else if(part==='seed'){
-  oval(0,0,17,11,'#c18e4a',ink)
-  for(let k=0;k<39;k++){let a=rand()*24-13;path(a-4,6,a+5,-6,k%3?cocoa:'#fff4b5',1.7,.73)}
+ if(part==='seed'){
+  rub('M-19 2 Q0 -22 18 -4 Q14 17 -19 2','#d89c55')
+  line([-19,2,-9,-6,3,-10,13,-9,18,-4,11,5,1,7,-19,2],1.6)
+  for(let j=-10;j<9;j+=4)line([j,3,j+7,-6],1.4,'#836038')
+ }else if(part==='front'){
+  rub('M-49 -2 L-53 -23 L-31 -14 L-27 -38 L-10 -22 L7 -42 L16 -19 L39 -33 L36 -12 L55 -11 L36 7 L19 13 L0 35 L-19 13 L-41 8Z','#ffe6cb')
+  line([-46,-1,-55,-24,-29,-10,-26,-36,-11,-20,6,-40,13,-15,37,-31,30,-8,52,-12,38,3],3.3)
+  line([-24,-6,-28,-20,-11,-8,-4,-26,6,-8,24,-17,19,-6],2.7)
+  dot(-13,5,3.4);dot(13,5,3.2);dot(0,30,4.6)
+ }else if(part==='leg'){
+  line([-3,-2,0,10,5,11],2.7)
  }else{
-  for(const d of [-1,1]){
-   oval(32*d,-17,9,10,cocoa,ink);oval(32*d,-16,5,6,'#b58b73')
+  rub('M-57 26 Q-70 -28 -21 -38 Q15 -49 39 -8 L69 2 Q48 30 14 32 Q-32 39 -57 26','#ffdfbc')
+  for(let j=0;j<71;j++){
+   const a=2.67+3.09*(j*.618%1),r=.28+.75*Math.sqrt(rand())
+   let X=-13+46*r*cos(a),Y=9+43*r*sin(a)
+   const col=[dark,'#944d37','#51767c','#fff9e6','#503736'][j%5]
+   line([X,Y,X+cos(a)*13-4,Y+sin(a)*14],2+rand(),col)
   }
-  oval(0,0,34,22,cream,'#83766c')
-  for(const d of [-1,1]){
-   let x=d*15
-   for(let j=0;j<14;j++)path(x+d*4+rand()*6,9,x+4*d+rand()*8,4,'#ed9778',2,.29)
-   if(part==='sleep') {path(x-5,-5,x,-3,ink,2);path(x,-3,x+5,-5,ink,2)}
-   else{oval(x,-4,3,3.3,ink);path(x-2,-4,x+2,-4,ink,2.6);for(let n=-2;n<=2;n++)path(x-2,-4+n,x+2,-4+n,ink,1.1)}
-   path(0,11,4*d,13,cocoa,1.4);path(4*d,13,9*d,10,cocoa,1.3)
-  }
-  oval(0,6,4.6,3.8,cocoa,ink);path(-3,6,3,5,ink,2.8);path(0,7,0,11,ink);path(-2,5,0,4,'#fffef5',1)
+  line([13,2,9,-3,13,-7,18,-6,19,-1,16,3],1.65)
+  if(part==='sleep')line([30,4,34,7,39,4],2)
+  else dot(35,4,3)
+  dot(67,2,4.3)
  }
  return g.canvas
 }
@@ -884,26 +959,23 @@ function thicket(front){
 function hideInGrass(i,u,show,floor,span){
  const top=floor-45,xx=sin(u*.8)*2
  c.drawImage(thicket(false),-span*.5,top-37,span,79)
- c.save();c.translate(xx,top+56-61*show);c.rotate(.12*sin(u*2))
- stamp((u+1)%3.88<.22?'sleep':'awake',0,0,0,.43)
+ c.save();c.translate(xx,top+58-72*show);c.rotate(.12*sin(u*2))
+ stamp('front',0,-3,0,.49)
  c.restore()
- c.drawImage(thicket(true),-span*.5,top-6+sin(t)*1.3,span,52)
+ c.drawImage(thicket(true),-span*.5,top-3+sin(t)*1.3,span,50)
 }
 
 function peek(i,u,show,floor,grow){
- const mode=u>237?0:[2,3,1,4,0,0,0,3,1,4,2,0][i]
- const nap=mode===0,hop=mode===1?Math.abs(sin(u*2.9)):0
- const size=.39+.113*grow
- c.save();c.translate(mode===1?sin(u*.83)*13:0,floor+39-(82+hop*8)*show)
- c.scale(size,size);c.rotate((nap?.18:mode===4?-.36:0)+sin(u*1.55)*(mode===4?.21:.034))
- c.save();c.scale(1,1+.022*sin(u*2));stamp('body',0,0);c.restore()
- for(let d of [-1,1]){
-  const kick=sin(u*4+d)*((mode===1||mode===3)?6:1.5)
-  stamp('paw',d*19,34+kick,d*.61,1.1)
-  const wave=mode===2&&d===1
-  stamp('paw',d*(wave?37:25),wave?-9:4+kick,wave?PI+.6*sin(u*5):d*.52,.99)
- }
- stamp(nap||u%3.6<.2?'sleep':'awake',0,-24+sin(u*2)*1.6,mode===3?.33*sin(u*1.9):.1*sin(u*1.5))
+ const nap=u>236||i===4,hop=i===2||i===8
+ const facing=i===7||i===2||i===10?-1:1
+ const scale=.45+.12*grow
+ c.save()
+ c.translate(hop?11*sin(u*1.4):0,floor+42-(76+(hop?6*Math.abs(sin(u*3)):0))*show)
+ c.scale(facing*scale,scale)
+ c.rotate(-.09+(nap?.04:.15)*sin(u*1.65+i))
+ for(const side of [-1,1])stamp('leg',side*25-8,29,side*(nap?.38:.68*sin(u*4)))
+ c.scale(1,1+.024*sin(u*2.3))
+ stamp(nap&&u<236||u%3.7<.2?'sleep':'awake',0,0)
  c.restore()
 }
 // Each mark sits on its own pivot. Longer ruled lines flex along their length.
@@ -992,6 +1064,7 @@ addEventListener('pointermove',e=>{
  reedWind.x=X;reedWind.y=Y;reedWind.strength=1
 })
 function windMarks(i,X,Y,W,H,tau){
+ const scale=Math.sqrt(W*H)/100
  c.save();c.translate(X,Y);c.scale(W/100,H/100)
  const time=tau*(.94+.29*sin(i))+i*1.7
  const mx=(reedWind.x*w-X)*100/W,my=(reedWind.y*h-Y)*100/H
@@ -1017,7 +1090,7 @@ function windMarks(i,X,Y,W,H,tau){
    m.ox=(moving?m.ox||0:0)*.80+dx*force*.20;m.oy=(moving?m.oy||0:0)*.80+dy*force*.20
    const drift=[0,3,11].includes(i)?.18:.63
    c.translate(x0+flow*drift+m.ox,y0+cos(phase)*drift+m.oy)
-   c.rotate(A+flow*(i===2?.045:.095)+pressure*(v-.5)*1.7);c.drawImage(img,-L*.5,-R*.5,L,R)
+   c.scale(scale*100/W,scale*100/H);c.rotate(A+flow*(i===2?.045:.095)+pressure*(v-.5)*1.7);c.drawImage(img,-L*.5,-R*.5,L,R)
   }
   c.restore()
  }
@@ -1025,13 +1098,13 @@ function windMarks(i,X,Y,W,H,tau){
 }
 
 function layout(){
- const cols=w<h*.87?2:w<h*1.16?3:4,rows=12/cols
+ const cols=compact.matches&&w>h*2?6:w<h*.84?2:w<h*1.16?3:4,rows=12/cols
  bed=surface();bed.fillStyle='#fffef3';bed.fillRect(0,0,w,h)
  cells=[];marks=[];tufts=[];seed=273
  for(let i=0;i<12;i++){
   const x=Math.round(i%cols*w/cols),y=Math.round(Math.floor(i/cols)*h/rows)
   const W=Math.round((i%cols+1)*w/cols)-x,H=Math.round((Math.floor(i/cols)+1)*h/rows)-y
-  const slot=cols===2?[0,1,2,3,5,6,4,7,8,9,10,11][i]:cols===3?[0,1,2,5,6,3,4,7,8,9,10,11][i]:i
+  const slot=cols===6?[0,1,5,6,2,3,4,7,8,9,10,11][i]:cols===2?[0,1,2,3,5,6,4,7,8,9,10,11][i]:cols===3?[0,1,2,5,6,3,4,7,8,9,10,11][i]:i
   cells[slot]=[x,y,W,H]
   marks[slot]=sow(slot)
   outlines[slot]=outline(x,y,W,H)
@@ -1072,7 +1145,7 @@ function meadow(){
   const presence=visit?E(visit[0]-4,visit[0]+2)*(1-E(visit[1]-3,visit[1])):0
   if(i===5&&u<25||i===3&&u>=20&&u<45||i===7&&u>86&&u<113){
    const start=i===5?0:i===3?24:91,end=i===5?17:i===3?40:108
-   c.save();c.globalAlpha=E(start-4,start)*(1-E(end,end+4));hideInGrass(i,u,E(start?start:-5,start+3)*(1-E(end-3,end)),floor,span);c.restore()
+   c.save();c.globalAlpha=E(start-4,start)*(1-E(end,end+4));hideInGrass(i,u,E(start?start:-16,start+3)*(1-E(end-3,end)),floor,span);c.restore()
   }else if(visit){
    const [a,b]=visit,show=E(a?a:-18,a+3)*(1-E(b-3,b))
    peek(i,u,show,floor,E(0,220))
