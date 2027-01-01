@@ -124,7 +124,6 @@ main:before{display:none}
  #transport:after{content:'Play'}
  .playing #transport:after{content:'Pause'}
  #now{display:block;text-align:left;font-size:12px;letter-spacing:.045em;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:calc(90vw - 146px);line-height:19px;margin-top:5px}
- #now time{font:11px Outfit,sans-serif;color:#69736b;margin-left:9px;font-variant-numeric:tabular-nums}
  #menuKey{display:flex;position:absolute;top:16px;right:calc(5vw - 9px);width:44px;flex-direction:column;gap:6px}
  #menuKey i{display:block;width:24px;height:1px;background:currentColor;transition:transform .35s}
  .browsing #menuKey i:first-child{transform:translateY(3.5px) rotate(45deg)}
@@ -173,7 +172,7 @@ main:before{display:none}
 </style>
 <body class="home">
 <div id="veil"></div><aside>
-<div class="mast"><div><a href="./" id="brand" aria-label="Grover Gao 首頁"><svg class="word" role="img" aria-label="Grover Gao" viewBox="0 0 253 43" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" fill="none"><path transform="translate(2)" d="M27 6 A15 15 0 1 0 31 17 H19"/><path transform="translate(40)" d="M1 32V12M1 22Q1 12 11 12"/><path transform="translate(56)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0"/><path transform="translate(83)" d="M0 12L10 32 20 12"/><path transform="translate(109)" d="M5 29L18 15A10 10 0 1 0 20 26"/><path transform="translate(136)" d="M1 32V12M1 22Q1 12 11 12"/><path transform="translate(165)" d="M27 6 A15 15 0 1 0 31 17 H19"/><path transform="translate(203)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0V32"/><path transform="translate(230)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0"/></svg></a><div id="now"><span id="songName"></span><time id="elapsed">0:00</time></div></div><button id="menuKey" aria-controls="drawer" aria-label="專輯選單" aria-expanded="false"><i></i><i></i></button><div class="player">
+<div class="mast"><div><a href="./" id="brand" aria-label="Grover Gao 首頁"><svg class="word" role="img" aria-label="Grover Gao" viewBox="0 0 253 43" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" fill="none"><path transform="translate(2)" d="M27 6 A15 15 0 1 0 31 17 H19"/><path transform="translate(40)" d="M1 32V12M1 22Q1 12 11 12"/><path transform="translate(56)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0"/><path transform="translate(83)" d="M0 12L10 32 20 12"/><path transform="translate(109)" d="M5 29L18 15A10 10 0 1 0 20 26"/><path transform="translate(136)" d="M1 32V12M1 22Q1 12 11 12"/><path transform="translate(165)" d="M27 6 A15 15 0 1 0 31 17 H19"/><path transform="translate(203)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0V32"/><path transform="translate(230)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0"/></svg></a><div id="now"><span id="songName"></span></div></div><button id="menuKey" aria-controls="drawer" aria-label="專輯選單" aria-expanded="false"><i></i><i></i></button><div class="player">
 <input id="seek" type="range" min="0" max="268" step=".1" value="0" aria-label="播放進度" aria-orientation="vertical">
 <button id="transport" aria-label="播放"><svg width="15" viewBox="0 0 24 28" fill="currentColor"><path d="M2 2L23 14 2 26Z"/></svg></button>
 </div></div>
@@ -250,7 +249,7 @@ function progress(){
   seek.max=audio.duration
  }
  seek.value=audio.currentTime
- seek.title=clock(audio.currentTime);$('elapsed').textContent=seek.title
+ seek.title=clock(audio.currentTime)
  seek.setAttribute('aria-valuetext',clock(audio.currentTime))
  fill(seek)
 }
