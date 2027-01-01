@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>叢生 Grow thickly — Grover Gao</title>
+<title>Grover Gao — Music</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@200;300&family=Outfit:wght@200;300&display=swap">
 <style>
@@ -31,18 +31,14 @@ aside{z-index:4}
 .album{display:block;position:relative;width:100%;text-align:left;font-size:15px;line-height:1.5;letter-spacing:.07em;padding:8px 0;color:#666c65;transition:color .42s,opacity .42s}
 .album span{display:block;transition:transform .55s var(--ease)}
 .album span+span{font-size:13px;letter-spacing:.035em;white-space:nowrap;transition-delay:.045s}
-.album:before{content:'';position:absolute;top:18px;left:-10px;border-radius:50%;background:#203626;width:4px;height:4px;transform:scale(0);transition:transform .42s var(--ease)}
 .album[aria-expanded=true],.album:focus-visible,.album.current{color:#101913}
-.album[aria-expanded=true]:before,nav:not(:has([aria-expanded=true])) .current:before,.album:focus-visible:before{transform:scale(1)}
 .album[aria-expanded=true] span,.album:focus-visible span{transform:translateX(5px)}
 @media(hover:hover){
  nav:has(.album:hover) .album:not(:hover){opacity:.46}
  .album:hover{color:#101913;opacity:1}
  .album:hover span{transform:translateX(6px)}
- .album:hover:before{transform:scale(1)}
- nav:has(.album:hover) .album:not(:hover):before{transform:scale(0)}
 }
-#sheet{position:absolute;inset:0 auto 0 var(--rail);width:min(360px,100% - var(--rail));background:#fafaf7f7;color:#19261f;z-index:3;border-left:1px solid #24332110;clip-path:inset(0 100% 0 0);visibility:hidden;pointer-events:none;transition:clip-path .48s var(--ease),visibility 0s .48s;--space:clamp(18px,3vw,40px)}
+#sheet{position:absolute;inset:0 auto 0 var(--rail);width:min(360px,100% - var(--rail));background:#fafaf7f7;color:#19261f;z-index:3;clip-path:inset(0 100% 0 0);visibility:hidden;pointer-events:none;transition:clip-path .48s var(--ease),visibility 0s .48s;--space:clamp(18px,3vw,40px)}
 #sheet.shown{visibility:visible;pointer-events:auto;clip-path:inset(0);transition:clip-path .62s var(--ease)}
 #close{position:absolute;right:14px;top:clamp(10px,3vh,36px);width:44px;z-index:2;transition:transform .5s var(--ease)}
 #close:hover{transform:rotate(90deg)}
@@ -50,7 +46,7 @@ aside{z-index:4}
 .shown .panel.active{opacity:1;transform:none;pointer-events:auto;transition:opacity .4s .15s,transform .65s var(--ease) .12s}
 .panel h3{margin:0 0 4vh;font-size:clamp(19px,3vw,27px);font-weight:200;letter-spacing:.08em}
 .panel h3 span{display:block;font-size:.68em;letter-spacing:.055em;margin-top:6px}
-.list{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0;padding:0 2px 0 15px;border-left:1px solid #aabbac88}
+.list{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0;padding:0 2px 0 0;}
 .track{display:flex;align-items:center;gap:12px;min-height:52px;width:100%;margin:0;font-size:14px;letter-spacing:.06em;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s}
 .shown .active .track{opacity:1;transform:none;transition:opacity .4s var(--delay),transform .55s var(--ease) var(--delay)}
 .track span{transition:transform .4s var(--ease)}
@@ -86,7 +82,7 @@ footer{bottom:5vh;left:auto;align-items:flex-end}
 #volume::-webkit-slider-thumb{appearance:none;width:6px;height:6px;border-radius:50%;background:ivory}
 #volume::-moz-range-thumb{width:6px;height:6px;border:none;border-radius:50%;background:ivory}
 [role=status]{position:absolute;top:61%;width:100%;text-align:center}
-@media(max-width:700px){body{--rail:116px;--pad:14px}footer{bottom:3vh}aside{padding-inline:14px}.word{width:128px} .album{font-size:13px}.album span+span{font-size:11px;letter-spacing:0}.credit{font-size:8px}.track{font-size:11px;padding-left:5px;gap:4px}nav{min-height:242px}.album:before{left:-8px;top:16px}.player{left:-15px}}
+@media(max-width:700px){body{--rail:116px;--pad:14px}footer{bottom:3vh}aside{padding-inline:14px}.word{width:128px} .album{font-size:13px}.album span+span{font-size:11px;letter-spacing:0}.credit{font-size:8px}.track{font-size:11px;padding-left:5px;gap:4px}nav{min-height:242px}.player{left:-15px}}
 @media(max-height:600px){aside{padding-block:12px}.mast{min-height:130px;margin-bottom:14px}.word{width:120px}.album{padding:4px 0}.panel{padding-top:52px}.panel h3{font-size:18px}nav{min-height:244px}#play{width:60px}.social{margin-block:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #set1 ol{list-style:none;margin:0;scrollbar-color:#b1b8ac transparent}
@@ -95,7 +91,7 @@ footer{bottom:5vh;left:auto;align-items:flex-end}
 .list .track [lang=en]{display:block;font-size:12.5px;line-height:1.4;letter-spacing:.02em;color:#596359;overflow-wrap:anywhere;text-wrap:pretty}
 .list button.track:hover>span{transform:translateX(3px)}
 .list button.track>span{padding-right:5px}
-@media(max-width:500px){.list{padding-left:8px}.list button.track{gap:5px;font-size:13px}.list .track [lang=en]{font-size:12px}}
+@media(max-width:500px){.list{padding-left:0}.list button.track{gap:5px;font-size:13px}.list .track [lang=en]{font-size:12px}}
 .list button.track{text-align:left}.list button.track:disabled{color:#757b73;cursor:default}.list .track[aria-current=true]>span{color:#224927;font-weight:500;text-decoration:underline;text-underline-offset:4px}
 
 main{color:#233537;background:#fafafa}
@@ -138,7 +134,6 @@ main:before{display:none}
  #albums{min-height:0}
  #albums h2{margin-bottom:12px}
  .album{display:flex;align-items:baseline;justify-content:start;gap:16px;font-size:18px;padding:12px 0}
- .album:before{top:23px;left:-14px}
  .album span+span{font-size:14px;letter-spacing:.03em}
  .social{margin:12px 0 0 -9px}
  .credit{position:absolute;bottom:36px;right:8vw;font-size:10px}
@@ -146,20 +141,40 @@ main:before{display:none}
  .panel{padding:26px var(--space) 20px}
  .panel h3{margin-bottom:18px}
  #close{top:18px;right:6vw}
- .list button.track{font-size:15px;padding:9px 4px}
+ .list button.track{font-size:15px;padding:9px 0}
  #shade{display:none}
  #veil{display:block;position:fixed;inset:0 0 var(--bar);z-index:4;visibility:hidden;opacity:0;background:#233c291c;backdrop-filter:blur(2px);transition:opacity .4s,visibility 0s .4s}
  .browsing #veil{opacity:1;visibility:visible;transition:opacity .4s}
 }
+#brand{display:block;color:inherit}
+#brand:focus-visible .word,.album:focus-visible{outline:1px dashed #597268;outline-offset:4px}
+.list button.track:disabled,.list button.track:disabled [lang=en]{color:#a8ada8;cursor:default}
+.list button.track:disabled *{transform:none!important}
+#landing{display:none}
+.home .player,.home #now,.home #play,.home footer,.home [role=status]{display:none}
+.home #landing{display:flex;position:absolute;inset:0;justify-content:center;align-items:center;gap:clamp(24px,6vw,120px)}
+#landing button{display:flex;flex-direction:column;width:clamp(130px,15vw,215px);font-size:16px;letter-spacing:.17em;gap:6px}
+#landing canvas{position:static;z-index:auto;width:100%;height:auto;aspect-ratio:1.28;transition:transform .55s var(--ease)}
+#landing button:is(:hover,:focus-visible) canvas{transform:translateY(-6px) rotate(-3deg)}
+#landing [lang=en]{font-size:13px;letter-spacing:.05em;color:#627369}
+@media(max-width:900px) and (orientation:portrait){
+ .home #landing{flex-direction:column;gap:2vh;gap:2dvh}
+ #landing button{width:clamp(100px,19dvh,185px);font-size:15px;gap:3px}
+}
+@media(max-width:900px) and (orientation:landscape){
+ .home #landing{gap:5vw}
+ #landing button{width:min(23vw,36dvh);font-size:14px}
+}
 </style>
+<body class="home">
 <div id="veil"></div><aside>
-<div class="mast"><div><svg class="word" role="img" aria-label="Grover Gao" viewBox="0 0 253 43" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" fill="none"><path transform="translate(2)" d="M27 6 A15 15 0 1 0 31 17 H19"/><path transform="translate(40)" d="M1 32V12M1 22Q1 12 11 12"/><path transform="translate(56)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0"/><path transform="translate(83)" d="M0 12L10 32 20 12"/><path transform="translate(109)" d="M5 29L18 15A10 10 0 1 0 20 26"/><path transform="translate(136)" d="M1 32V12M1 22Q1 12 11 12"/><path transform="translate(165)" d="M27 6 A15 15 0 1 0 31 17 H19"/><path transform="translate(203)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0V32"/><path transform="translate(230)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0"/></svg><div id="now"><span id="songName">叢生</span><time id="elapsed">0:00</time></div></div><button id="menuKey" aria-controls="drawer" aria-label="專輯選單" aria-expanded="false"><i></i><i></i></button><div class="player">
+<div class="mast"><div><a href="./" id="brand" aria-label="Grover Gao 首頁"><svg class="word" role="img" aria-label="Grover Gao" viewBox="0 0 253 43" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" fill="none"><path transform="translate(2)" d="M27 6 A15 15 0 1 0 31 17 H19"/><path transform="translate(40)" d="M1 32V12M1 22Q1 12 11 12"/><path transform="translate(56)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0"/><path transform="translate(83)" d="M0 12L10 32 20 12"/><path transform="translate(109)" d="M5 29L18 15A10 10 0 1 0 20 26"/><path transform="translate(136)" d="M1 32V12M1 22Q1 12 11 12"/><path transform="translate(165)" d="M27 6 A15 15 0 1 0 31 17 H19"/><path transform="translate(203)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0V32"/><path transform="translate(230)" d="M21 22a10 10 0 1 1-20 0a10 10 0 1 1 20 0"/></svg></a><div id="now"><span id="songName"></span><time id="elapsed">0:00</time></div></div><button id="menuKey" aria-controls="drawer" aria-label="專輯選單" aria-expanded="false"><i></i><i></i></button><div class="player">
 <input id="seek" type="range" min="0" max="268" step=".1" value="0" aria-label="播放進度" aria-orientation="vertical">
 <button id="transport" aria-label="播放"><svg width="15" viewBox="0 0 24 28" fill="currentColor"><path d="M2 2L23 14 2 26Z"/></svg></button>
 </div></div>
 <div id="drawer"><nav id="albums" aria-label="專輯"><h2>Albums</h2>
 <button class="album" aria-expanded="false" aria-controls="set1"><span>候鳥</span> <span>Migratory bird</span></button>
-<button class="album current" aria-expanded="false" aria-controls="set0"><span>叢生</span> <span>Grow thickly</span></button>
+<button class="album" aria-expanded="false" aria-controls="set0"><span>叢生</span> <span>Grow thickly</span></button>
 <button class="album" aria-expanded="false" aria-controls="set2"><span>星流跡</span> <span>Star trail</span></button></nav>
 <div class="social">
 <a href="https://www.youtube.com/watch?v=CjLbdNGKYgo" aria-label="YouTube 叢生" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="4"/><path d="M10 9l5 3-5 3Z" fill="currentColor" stroke="none"/></svg></a>
@@ -177,7 +192,7 @@ main:before{display:none}
 <li><button class="track" data-src="./migratory-bird/06.mp3"><span>穿越雲層<span lang="en">Through the clouds</span></span></button></li>
 <li><button class="track" data-src="./migratory-bird/07.mp3"><span>飄羽<span lang="en">Falling feathers</span></span></button></li>
 <li><button class="track" data-src="./migratory-bird/08.mp3"><span>俯瞰世界的縮影<span lang="en">Overlooking the epitome of the world</span></span></button></li>
-<li><button class="track" disabled><span>長途旅行 · 錄製中<span lang="en">Long journey</span></span></button></li>
+<li><button class="track" disabled><span>長途旅行<span lang="en">Long journey</span></span></button></li>
 <li><button class="track" data-src="./migratory-bird/10.mp3"><span>天敵<span lang="en">Natural enemy</span></span></button></li>
 <li><button class="track" data-src="./migratory-bird/11.mp3"><span>那雙翅膀劃破天際<span lang="en">The wings across the sky</span></span></button></li>
 <li><button class="track" data-src="./migratory-bird/12.mp3"><span>抵達地平線<span lang="en">Arriving at the horizon</span></span></button></li>
@@ -186,11 +201,16 @@ main:before{display:none}
 </section><div id="shade" aria-hidden="true"></div>
 <main>
 <canvas aria-hidden="true"></canvas>
+<div id="landing" role="group" aria-label="選擇專輯">
+<button aria-controls="set1"><canvas aria-hidden="true"></canvas>候鳥<span lang="en">Migratory bird</span></button>
+<button aria-controls="set0"><canvas aria-hidden="true"></canvas>叢生<span lang="en">Grow thickly</span></button>
+<button aria-controls="set2"><canvas aria-hidden="true"></canvas>星流跡<span lang="en">Star trail</span></button>
+</div>
 
 <button id="play" aria-label="播放"><svg viewBox="0 0 24 28" fill="currentColor"><path d="M2 2L23 14 2 26Z"/></svg><span>PLAY</span></button>
 <div role="status"></div>
 <footer><div class="sound"><button id="mute" aria-label="靜音"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.12" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11H8L14 6V22L8 17H3Z"/><path id="waves" d="M18 10a6 6 0 0 1 0 8M21 7a10 10 0 0 1 0 14"/><path id="silent" opacity="0" d="M18 11L24 17M18 17L24 11"/></svg></button><input id="volume" aria-orientation="vertical" type="range" aria-label="音量" min="0" max="1" step=".01" value="1"></div></footer>
-<audio preload="metadata" src="./grow-thickly.mp3"></audio>
+<audio preload="metadata"></audio>
 </main>
 <script>
 
@@ -330,8 +350,8 @@ albumButtons.forEach((btn,i)=>btn.onclick=e=>{
 $('close').onclick=$('shade').onclick=()=>selectAlbum(-1)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(selected>=0)selectAlbum(-1);else if(compact.matches)browse(false)}})
 const birds=[...document.querySelectorAll('#set1 [data-src]')]
-let currentSong=$('song'),handoff=false,previousPage=null
-currentSong.dataset.src='./grow-thickly.mp3'
+let currentSong=null,handoff=false,previousPage=null
+$('song').dataset.src='./grow-thickly.mp3'
 function choose(btn){
  if(btn!==currentSong){
   handoff=birds.includes(currentSong)&&birds.includes(btn)
@@ -342,8 +362,10 @@ function choose(btn){
   }
   noteLevels.clear()
   audio.pause()
-  currentSong.removeAttribute('aria-current')
+  currentSong?.removeAttribute('aria-current')
+  document.body.classList.remove('home')
   currentSong=btn
+  if(btn===$('song')&&!bed)layout()
   btn.setAttribute('aria-current','true')
   const name=btn.querySelector('span').firstChild.textContent
   $('songName').textContent=name;document.title=name+' — Grover Gao'
@@ -363,7 +385,7 @@ audio.addEventListener('ended',()=>{
 audio.addEventListener('play',()=>{if(currentSong===$('song'))$('song').setAttribute('aria-label','暫停 叢生 Grow thickly')})
 audio.addEventListener('pause',()=>$('song').setAttribute('aria-label','播放 叢生 Grow thickly'))
 addEventListener('keydown',e=>{
- if(e.code==='Space'&&e.target===document.body){e.preventDefault();play.click()}
+ if(currentSong&&e.code==='Space'&&e.target===document.body){e.preventDefault();play.click()}
 })
 
 let seed,grain,wind=0
@@ -377,7 +399,8 @@ function resize(){
  const ratio=Math.min(devicePixelRatio,1.6,1750/canvas.clientWidth,1450/canvas.clientHeight)
  w=canvas.width=Math.round(canvas.clientWidth*ratio);h=canvas.height=Math.round(canvas.clientHeight*ratio);s=Math.min(h,w*1.35)
  
- layout()
+ bed=null
+ if(currentSong===$('song'))layout()
  const noise=surface(200,200),pixels=noise.createImageData(200,200)
  for(let i=0;i<pixels.data.length;i+=4){pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=rand()*255;pixels.data[i+3]=19}
  noise.putImageData(pixels,0,0);grain=c.createPattern(noise.canvas,'repeat')
@@ -888,7 +911,7 @@ function wax(col,kind,variant=0){
 
 // Individual charcoal drawings for the spine ring, white tummy, ears and limbs.
 function portrait(part){
- const g=surface(320,320);g.scale(2,2);g.translate(80,80);seed=102
+ const g=surface(480,480);g.scale(3,3);g.translate(80,80);seed=102
  const dark='#392e32'
  function line(points,r=2.5,col=dark,opacity=1){
   for(let j=2;j<points.length;j+=2)for(let k=0;k<3;k++)pencil(g,...points.slice(j-2,j+2),r,col,opacity)
@@ -908,25 +931,42 @@ function portrait(part){
   rub('M-19 2 Q0 -22 18 -4 Q14 17 -19 2','#d89c55')
   line([-19,2,-9,-6,3,-10,13,-9,18,-4,11,5,1,7,-19,2],1.6)
   for(let j=-10;j<9;j+=4)line([j,3,j+7,-6],1.4,'#836038')
- }else if(part==='front'){
-  rub('M-49 -2 L-53 -23 L-31 -14 L-27 -38 L-10 -22 L7 -42 L16 -19 L39 -33 L36 -12 L55 -11 L36 7 L19 13 L0 35 L-19 13 L-41 8Z','#ffe6cb')
-  line([-46,-1,-55,-24,-29,-10,-26,-36,-11,-20,6,-40,13,-15,37,-31,30,-8,52,-12,38,3],3.3)
-  line([-24,-6,-28,-20,-11,-8,-4,-26,6,-8,24,-17,19,-6],2.7)
-  dot(-13,5,3.4);dot(13,5,3.2);dot(0,30,4.6)
  }else if(part==='leg'){
-  line([-3,-2,0,10,5,11],2.7)
+  line([-2,0,-1,7,2,10,6,10],.85)
  }else{
-  rub('M-57 26 Q-70 -28 -21 -38 Q15 -49 39 -8 L69 2 Q48 30 14 32 Q-32 39 -57 26','#ffdfbc')
-  for(let j=0;j<71;j++){
-   const a=2.67+3.09*(j*.618%1),r=.28+.75*Math.sqrt(rand())
-   let X=-13+46*r*cos(a),Y=9+43*r*sin(a)
-   const col=[dark,'#944d37','#51767c','#fff9e6','#503736'][j%5]
-   line([X,Y,X+cos(a)*13-4,Y+sin(a)*14],2+rand(),col)
+  const front=part==='front'
+  // Several broken, off-centre fans of quills around an unoutlined paper face.
+  rub(front?'M-50 9 Q-50 -45 2 -43 Q48 -41 49 3 Q35 20 13 22 L1 31 L-15 22 Q-48 16 -50 9':'M-56 14 Q-57 -34 -12 -39 Q19 -40 38 -9 L64 2 Q39 30 -4 29 Q-49 31 -56 14','#fffdf4')
+  const palette=['#53646d','#5089a2','#85837f','#3e718f','#46515a','#b47a59']
+  function quill(x,y,angle,len,i){
+   const dx=cos(angle),dy=sin(angle),curve=(rand()-.5)*3.5
+   const col=palette[i%palette.length]
+   line([x,y,x+dx*len*.46+curve*dy,y+dy*len*.46-curve*dx,x+dx*len,y+dy*len],.72+rand()*.54,col,.69+rand()*.3)
   }
-  line([13,2,9,-3,13,-7,18,-6,19,-1,16,3],1.65)
-  if(part==='sleep')line([30,4,34,7,39,4],2)
-  else dot(35,4,3)
-  dot(67,2,4.3)
+  for(let row=0;row<2;row++){
+   const n=front?row?13:21:row?16:25
+   for(let j=0;j<n;j++){
+    const a=(front?2.92:2.02)+(front?3.55:3.94)*(j+rand()*.6)/n
+    const rx=(front?45:49)-row*15+rand()*5,ry=(front?38:36)-row*12+rand()*4
+    const x=(front?0:-9)+rx*cos(a),y=(front?9:2)+ry*sin(a)
+    quill(x,y,a+(rand()-.5)*.49,8+rand()*10,j+row*2)
+   }
+  }
+  if(front){
+   line([-27,-5,-29,-11,-26,-14,-22,-14,-19,-10],.9,'#477890')
+   line([22,-8,25,-13,30,-12,32,-8,28,-6],.93,'#af5a38')
+   dot(-11,5,2.1);dot(13,4,2)
+   line([-10,14,-7,21,-1,26,5,26,10,22,13,14],.86,'#b35b37')
+   dot(1,26,3.1)
+  }else{
+   line([17,0,14,-4,14,-7,18,-10,22,-9,23,-5,20,-3],.96,'#9d6047')
+   if(part==='sleep')line([32,2,35,4,39,2],.9)
+   else dot(36,1,2.1)
+   line([44,-5,51,0,61,3],.76,'#b26342')
+   line([60,6,52,11,44,15,37,16],.8,'#b26342')
+   dot(63,4,3.1)
+   for(let j=0;j<6;j++)quill(-33+j*9,19+rand()*5,1.98,7+rand()*4,j)
+  }
  }
  return g.canvas
 }
@@ -959,8 +999,8 @@ function thicket(front){
 function hideInGrass(i,u,show,floor,span){
  const top=floor-45,xx=sin(u*.8)*2
  c.drawImage(thicket(false),-span*.5,top-37,span,79)
- c.save();c.translate(xx,top+58-72*show);c.rotate(.12*sin(u*2))
- stamp('front',0,-3,0,.49)
+ c.save();c.translate(xx,top+58-76*show);c.rotate(.12*sin(u*2))
+ stamp('front',0,-3,0,.58)
  c.restore()
  c.drawImage(thicket(true),-span*.5,top-3+sin(t)*1.3,span,50)
 }
@@ -1185,13 +1225,50 @@ function meadow(){
  }
  c.save();c.globalAlpha=.97;c.fillStyle=grain;c.fillRect(0,0,w,h);c.restore()
 }
+// The index has its own paper surface and never loads a track.
+function homePaper(){
+ c.fillStyle='#fffef9';c.fillRect(0,0,w,h)
+ c.save();c.globalAlpha=.54;c.fillStyle=grain;c.fillRect(0,0,w,h);c.restore()
+}
+function drawCovers(){
+ for(const [index,button] of [...$('landing').children].entries()){
+  const icon=button.querySelector('canvas'),g=icon.getContext('2d')
+  icon.width=512;icon.height=400;g.translate(256,205);g.scale(2.65,2.65)
+  seed=45
+  if(index===0){
+   for(let i=0;i<90;i++){
+    const a=i*.16,b=a+.16
+    const X=n=>-90+n*6+9*sin(n),Y=n=>12+18*cos(n)
+    pencil(g,X(a),Y(a),X(b),Y(b),1.1,'#7dbac6',.86)
+   }
+   g.drawImage(sketch(6),-57,-96,144,192)
+  }else if(index===1){
+   for(let i=0;i<40;i++){
+    const x=rand()*138-75
+    pencil(g,x,34,x+rand()*11,32-rand()*17,1.1,['#75994a','#cfcb51','#96b666'][i%3])
+   }
+   g.drawImage(parts.awake??=portrait('awake'),-78,-76,154,154)
+  }else{
+   for(let n=0;n<4;n++)pencil(g,-83,32+n*3,35-n*5,-21+n*4,.85,'#7e879e',.73)
+   for(const [x,y,r] of [[35,-21,21],[-34,-17,7],[47,20,9]]){
+    for(let k=0;k<8;k++){
+     const a=k*PI/4,b=a+PI/4,A=k%2?r*.24:r,B=k%2?r:r*.24
+     pencil(g,x+A*cos(a),y+A*sin(a),x+B*cos(b),y+B*sin(b),1.2,'#635977')
+    }
+   }
+  }
+  button.onclick=()=>{if(compact.matches)browse(true);selectAlbum(index);$('close').focus({preventScroll:true})}
+ }
+}
+
 function draw(){
+ if(!currentSong)return homePaper()
  if(birds.includes(currentSong))return flight()
  meadow()
 }
 
 function tick(now){
- if(now-previous>=33){
+ if(currentSong&&now-previous>=33){
  const dt=Math.min(.08,(now-previous)/1000);previous=now
  listen();wind+=(low-wind)*.11
  t+=dt*(.6+wind*1.7);x+=(dx-x)*.05;draw()
@@ -1205,5 +1282,5 @@ function sync(){
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{moving=!e.matches;sync()})
 addEventListener('pointermove',e=>{dx=e.clientX/innerWidth*2-1})
 addEventListener('resize',resize)
-resize();sync()
+resize();drawCovers();sync()
 </script></html>
