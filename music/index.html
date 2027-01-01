@@ -184,6 +184,7 @@ main:before{display:none}
 <div class="social">
 <a href="https://www.youtube.com/@GroverGao" aria-label="Grover Gao YouTube" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="4"/><path d="M10 9l5 3-5 3Z" fill="currentColor" stroke="none"/></svg></a>
 <a href="https://www.instagram.com/or___" aria-label="Grover Gao Instagram" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.5" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a>
+<a href="mailto:elkgao@gmail.com" aria-label="寄信給 Grover Gao" title="elkgao@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="M3 6l9 7 9-7"/></svg></a>
 </div><div class="byline"><span>Grover Gao - Composer</span><small class="credit">© 2026 Grover Gao</small></div></div></aside>
 <section id="sheet" aria-label="曲目" inert>
 <button id="close" aria-label="關閉曲目"><svg width="18" viewBox="0 0 18 18" stroke="currentColor"><path d="M2 2L16 16M16 2L2 16"/></svg></button>
@@ -548,7 +549,7 @@ function paperX(a){
 let tapeLayer
 function tape(rows){
  if(!tapeLayer||tapeLayer.width!==w||tapeLayer.height!==h){
-  const g=surface(),step=Math.max(9,Math.round(Math.min(w*.0165,h*.0345)))
+  const g=surface(),step=.92*Math.max(9,Math.round(Math.min(w*.0165,h*.0345)))
   const tile=surface(80,80)
   tile.fillStyle='#faf9f5';tile.fillRect(0,0,80,80)
   tile.fillStyle='#addbe5';tile.fillRect(0,0,40,40)
