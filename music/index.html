@@ -165,6 +165,7 @@ main:before{display:none}
  .home #landing{gap:5vw}
  #landing button{width:min(23vw,36dvh);font-size:14px}
 }
+.night .sound{color:#18274b}
 </style>
 <body class="home">
 <div id="veil"></div><aside>
@@ -354,8 +355,16 @@ let currentSong=null,handoff=false,previousPage=null
 const meadowTracks=[$('adventure'),$('song')]
 $('adventure').dataset.src='./adventure.mp3'
 $('song').dataset.src='./grow-thickly.mp3'
+let meadowFade=null,carryFlower=false
 function choose(btn){
  if(btn!==currentSong){
+  meadowFade=null
+  carryFlower=moving&&meadowTracks.includes(btn)&&meadowTracks.includes(currentSong)&&audio.currentTime>=audio.duration*.965
+  if(!carryFlower&&moving&&meadowTracks.includes(btn)&&meadowTracks.includes(currentSong)){
+   meadowFade=surface()
+   meadowFade.drawImage(canvas,0,0)
+  }
+  document.body.classList.toggle('night',btn===$('starSong'))
   handoff=birds.includes(currentSong)&&birds.includes(btn)
   previousPage=null
   if(handoff&&moving&&!audio.ended&&audio.currentTime>0){
@@ -403,6 +412,7 @@ function resize(){
  const ratio=Math.min(devicePixelRatio,1.6,1750/canvas.clientWidth,1450/canvas.clientHeight)
  w=canvas.width=Math.round(canvas.clientWidth*ratio);h=canvas.height=Math.round(canvas.clientHeight*ratio);s=Math.min(h,w*1.35)
  
+ if(meadowFade&&meadowFade.canvas.width!==w)meadowFade=null
  bed=null
  if(meadowTracks.includes(currentSong))layout()
  const noise=surface(200,200),pixels=noise.createImageData(200,200)
@@ -1219,6 +1229,8 @@ function layout(){
 function meadow(){
  const u=moving?(audio.currentTime||0)*268/(audio.duration||267.755):255
  const E=(a,b)=>easeFlight(a,b,u)
+ const dissolve=carryFlower?easeFlight(.55,4.6,audio.currentTime):1
+ if(dissolve===1)carryFlower=false
  reedWind.strength=moving?reedWind.strength*.93:0
  c.drawImage(bed.canvas,0,0)
  const gust=sin(t*1.8)*.032+.05*x+wind*.12
@@ -1246,24 +1258,31 @@ function meadow(){
   c.save();c.clip(outlines[i]);windMarks(i,X,Y,W,H,t);c.translate(X+W*.5,Y+H*.51);c.scale(D,D)
   const floor=.49*H/D,span=W/D,size=Math.min(1.24,Math.sqrt(W*H)/(100*D))
   const visit=visits.find(([a,b,n])=>n===i&&u>=a-4&&u<=b)
-  const presence=visit?E(visit[0]-4,visit[0]+2)*(1-E(visit[1]-3,visit[1])):0
+  const presence=visit?dissolve*E(visit[0]-4,visit[0]+2)*(1-E(visit[1]-3,visit[1])):0
   if(i===5&&u<25){
    const start=0,end=17
-   c.save();c.globalAlpha=E(start-4,start)*(1-E(end,end+4));hideInGrass(i,u,E(start?start:-16,start+3)*(1-E(end-3,end)),floor,span,size);c.restore()
+   c.save();c.globalAlpha=dissolve*E(start-4,start)*(1-E(end,end+4));hideInGrass(i,u,E(start?start:-16,start+3)*(1-E(end-3,end)),floor,span,size);c.restore()
   }else if(visit){
    wander(i,u,visit[0],visit[1],floor,span,size)
   }
   if(i===6){
-   const k=E(5,222),height=57*Math.sqrt(k),X=gust*height+sin(t)*1.4
-   c.save();c.globalAlpha=1-E(15,76)*.94;stamp('seed',0,31,-.4,.44);c.restore()
+   const stage=carryFlower?()=>1:E
+   const k=stage(5,222),height=57*Math.sqrt(k),X=gust*height+sin(t)*1.4
+   c.save();c.globalAlpha=.06+.94*dissolve*(1-E(15,76));stamp('seed',0,31,-.4,.44);c.restore()
+   c.save()
+   if(carryFlower){
+    c.globalAlpha=1-dissolve
+    c.translate(0,30);c.rotate(.11*dissolve);c.scale(1-.19*dissolve,1-.36*dissolve);c.translate(0,-30)
+   }
    petal(0,30,Math.atan2(X,height),height,1.6,'#598235','#42602c')
    // Low rosette with an open stem and irregular, fleshy leaves.
    const leaves=[[-.91,18,5,0],[1.23,25,6,1],[-1.48,32,5,2],[.56,19,5,3],[-.42,15,4,1],[1.67,19,4,0],[-1.18,22,5,3]]
    leaves.forEach(([angle,length,width,tint],j)=>{
-    const grow=E(8+j*21,47+j*21)
+    const grow=stage(8+j*21,47+j*21)
     if(grow)petal(j%2?2:-2,29+2*sin(j*4),angle+gust*.6,length*grow,width*grow,['#619443','#acc85a','#468747','#8ac96a'][tint],'#48753489')
    })
-   bloom(X,30-height,E(225,258)*1.02)
+   bloom(X,30-height,stage(225,258)*1.02)
+   c.restore()
   }else{
    const gap=visits.filter(v=>v[2]===i).reduce((q,[a,b])=>q*(1-E(a-4,a)*(1-E(b,b+4))),1)
    const age=(u+37*i)%69,open=gap*E(24,40)*easeFlight(0,6,age)*(1-easeFlight(12,18,age))*(1-E(215,243))
@@ -1326,31 +1345,173 @@ function drawCovers(){
  }
 }
 
-// Follow the cover drawing along a rising arc, with a shorter span on phones.
-function starPaper(){
- homePaper()
- const u=audio.currentTime||0,S=Math.min(w,h),portrait=h>w
- const icon=$('landing').children[2].querySelector('canvas')
- c.save()
- seed=522
- for(let j=0;j<62;j++){
-  const X=rand()*w,Y=rand()*h,r=S*(.001+rand()*.003)
-  c.globalAlpha=.38+.29*sin(u*.92+j)
-  pencil(c,X-r,Y,X+r,Y,r*.62,'#706985')
-  if(j%5===0)pencil(c,X,Y-r*1.7,X,Y+r*1.7,r*.47,'#706985')
+// Dry pastel on toothy paper. Keep the ground and paper grain fixed as the tracks move.
+let nightPlate
+function makeNight(){
+ const g=surface(),S=Math.min(w,h),horizon=.625*h
+ seed=357
+ const sky=g.createLinearGradient(0,0,0,horizon)
+ ;['#101638','#1b2963','#264697','#3676bd','#82b7da'].forEach((v,j)=>sky.addColorStop(j/4,v))
+ g.fillStyle=sky;g.fillRect(0,0,w,h)
+ function chalkDust(count,ground){
+  for(let j=0;j<count;j++){
+   const X=rand()*w,Y=ground?horizon+rand()*h*.42-12:rand()*horizon
+   g.fillStyle=rand()<.53?'#fffbdc':'#102d6c'
+   g.globalAlpha=.012+rand()*.036
+   const L=S*(.004+rand()*.055)
+   g.fillRect(X,Y,ground?L:rand()*4,ground?rand()*3:L)
+  }
  }
- const a=u*.11,x0=w*(.50+.18*sin(a)),y0=h*(.51-.15*sin(a*.85))
- const R=S*(portrait?.58:.38)*(1+.04*sin(u*1.8))
- c.globalAlpha=.9
- c.translate(x0,y0);c.rotate(.12*sin(a*1.2)-(portrait?.23:0))
- c.drawImage(icon,-R*.5,-R*.39,R,R*.78)
+ chalkDust(50000,false)
+ // A crescent rubbed into the blue.
+ const mx=w*.23,my=h*.225,mr=S*.047
+ for(let j=0;j<6500;j++){
+  const a=rand()*PI*2,r=mr*Math.sqrt(rand()),X=r*cos(a),Y=r*sin(a)
+  if(Math.hypot(X-mr*.4,Y+mr*.31)<mr*.94)continue
+  g.fillStyle='#ffedbb';g.globalAlpha=rand()*.57
+  g.fillRect(mx+X+(rand()-.5)*2,my+Y,1+mr*.04,1.4)
+ }
+ g.globalAlpha=1;g.fillStyle='#fff3d4';g.beginPath()
+ for(let i=0;i<=w;i+=1)g.lineTo(i,horizon+h*.22*(i/w-.5)**2+rand()*2)
+ g.lineTo(w,h);g.lineTo(0,h);g.fill();g.save();g.clip()
+ chalkDust(18000,true)
+ for(let j=0;j<22;j++){
+  const r=.08+j*.034,phase=rand()*7
+  for(let k=0;k<1550;k++){
+   const a=rand()*PI*2,l=.014+rand()*.094
+   const R=r+(rand()+rand()-1)*.034+.005*sin(6*a+phase)
+   g.strokeStyle=['#347dbc','#153d89','#79c1d5','#fffce2'][j%4]
+   g.globalAlpha=(.02+rand()*.22)*(.53+.45*sin(a*3+phase))
+   g.lineWidth=.4+rand()*S*.004
+   g.beginPath();g.ellipse(w*.5,h*.815,w*R,h*.322*R,0,a,a+l);g.stroke()
+  }
+ }
+ g.restore()
+ const pix=g.getImageData(0,0,w,h),d=pix.data
+ for(let j=0;j<d.length;j+=4){
+  const n=(rand()+rand()-1)*34+(rand()<.037?rand()*60:0)
+  for(let k=0;k<3;k++)d[j+k]+=n
+ }
+ g.putImageData(pix,0,0)
+ return g.canvas
+}
+const sparks=new Map()
+function sparkle(X,Y,r,alpha,warm=false,angle=0){
+ if(!sparks.has(warm)){
+  const g=surface(120,120),before=seed;seed=117
+  g.translate(60,60)
+  const col=warm?'#ffca4d':'#fff7db'
+  for(let j=0;j<2800;j++){
+   const a=rand()*PI*2,R=rand()**2*57
+   g.globalAlpha=.08*rand();g.fillStyle=col;g.fillRect(R*cos(a),R*sin(a),2,2)
+  }
+  for(let j=0;j<8;j++){
+   const a=j*PI/4,b=a+PI/4,A=j%2?10:40,B=j%2?40:10
+   for(let n=0;n<4;n++)pencil(g,A*cos(a),A*sin(a),B*cos(b),B*sin(b),2.1,col)
+   if(warm)for(let n=0;n<18;n++)pencil(g,0,0,A*cos(a)*n/18,A*sin(a)*n/18,2.1,'#ffdc6c')
+  }
+  seed=before;sparks.set(warm,g.canvas)
+ }
+ c.save();c.translate(X,Y);c.rotate(angle);c.globalAlpha=Math.min(1,alpha)
+ c.drawImage(sparks.get(warm),-1.5*r,-1.5*r,3*r,3*r);c.restore()
+}
+function collector(u,S){
+ const n=Math.floor(u/18),p=u%18,dir=n%2?-1:1
+ const E=(a,b)=>easeFlight(a,b,p)
+ const reach=E(6.6,9.1)-E(10,12.6),carry=E(9.6,12.4)-E(13,15)
+ const progress=.67*E(0,7.7)+.33*E(13,18)
+ const X=w*(.5+dir*(progress-.5)*.56),Y=h*(.813+.025*sin(PI*progress)),unit=Math.min(h*.00224,w*.0042)
+ const stride=progress*w*.56/(unit*40)*PI
+ const walk=(E(0,1)-E(6.65,7.7)+E(13,14)-E(17,18))
+ const bob=walk*Math.abs(sin(stride))*2
+ c.save();c.translate(X,Y);c.scale(unit*dir,unit)
+ const ink='#11162a'
+ function stroke(pts,width,color=ink){
+  c.beginPath()
+  for(let j=0;j<pts.length;j+=2)c.lineTo(pts[j],pts[j+1])
+  c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.strokeStyle=color;c.stroke()
+  for(let j=2;j<pts.length;j+=2)for(let k=0;k<2;k++)pencil(c,...pts.slice(j-2,j+2),width*.62,color,.86)
+ }
+ c.globalAlpha=.24;stroke([-32,2,19,1],3,'#32457a');c.globalAlpha=1
+ for(let j of [-1,1]){
+  const step=j*cos(stride)*walk,up=Math.max(0,j*sin(stride))*walk
+  const foot=step*17+j*7
+  stroke([j*5,-46-bob,j*6+step*9+up*10,-25-up*2,foot,-4-up*10],6)
+  stroke([foot-1,-3-up*10,foot+6,-2-up*10],4)
+ }
+ c.translate(0,-bob)
+ stroke([0,-75,3,-85],7)
+ c.fillStyle=ink;c.beginPath();c.ellipse(4,-91,7.6,9.8,.26,0,PI*2);c.fill()
+ for(let i=-7;i<7;i++)pencil(c,i+4,-93-Math.sqrt(49-i*i),i+3,-84,1.6,ink)
+ stroke([9,-93,12,-91],2)
+ // Wind lifts the hem, leaving dry open lines behind it.
+ for(let j=-12;j<=12;j++)stroke([j*.64+1,-76+Math.abs(j)*.42,j*.9-1,-55,j*1.34-4+2*sin(u*2),-35+sin(j*.21+u)*2],1.8)
+ const swing=cos(stride)*walk*13
+ stroke([-6,-71,-14+swing*.5,-54,-15+swing,-37],5)
+ const theta=.12+reach*2.36+carry*.69-swing*.022
+ const bend=.09+carry*1.98
+ const ex=5+21*sin(theta),ey=-72+21*cos(theta)
+ const hx=ex+22*sin(theta+bend),hy=ey+22*cos(theta+bend)
+ stroke([5,-72,ex,ey,hx,hy],5)
+ stroke([hx,hy,hx+2,hy-3],2.6)
+ const rise=E(2,8.8),release=E(12.6,15.7)
+ const sx=p<9.1?30+(1-rise)*(w/unit*.135):hx+3+release*28
+ const sy=p<9.1?-116-(1-rise)*39:hy-9+release*(-hy+9)
+ sparkle(sx,sy,8+1.2*sin(u*3),.98*(1-release)*E(0,1),true,.18*sin(u))
  c.restore()
 }
+function starPaper(){
+ const u=moving?audio.currentTime:9,S=Math.min(w,h)
+ if(!nightPlate||nightPlate.width!==w||nightPlate.height!==h)nightPlate=makeNight()
+ c.drawImage(nightPlate,0,0)
+ seed=198
+ for(let j=0;j<155;j++){
+  const X=rand()*w,Y=rand()*h*.6,phase=rand()*7
+  const light=.5+.5*sin(phase+u*(.45+rand()*1.65))
+  const r=S*(.004+rand()*.012)
+  if(j%5===0)sparkle(X,Y,r*(.72+.35*light),.2+light*.78,j%4===0,phase*.07)
+  else{c.save();c.globalAlpha=.14+.75*light;pencil(c,X-1,Y,X+1,Y+.5,r*.14,'#fffada');c.restore()}
+ }
+ // Fragments of circular paths around a pole above the walker.
+ for(let j=0;j<17;j++){
+  const a=j*2.4+u*(.034+j*.002),r=S*(.084+j*.034)
+  const X=b=>w*.63+r*cos(b),Y=b=>h*.26+r*sin(b)
+  for(let k=0;k<41;k++){
+   const b=a-k*.022
+   if(Y(b)<h*.60)pencil(c,X(b),Y(b),X(b-.022),Y(b-.022),.9+rand(),j%3?'#c9e5fc':'#fff6ca',.76*(1-k/41))
+  }
+  if(Y(a)<h*.59)sparkle(X(a),Y(a),S*.009,.9)
+ }
+ const f=(u+2)%12/5
+ if(f<1){
+  const X=w*(f*1.44-.2),Y=h*(.56-.48*f)
+  for(let j=0;j<5;j++)pencil(c,X-S*(.18+j*.02),Y+S*.10+j*2,X,Y+j,1.3,'#fff6dc',.55)
+  sparkle(X,Y,S*.026,1,false,.09)
+ }
+ for(let j=0;j<8;j++){
+  const a=j*2.34+u*(.22+j*.012),R=.11+j*.074
+  const X=b=>w*(.5+R*cos(b)),Y=b=>h*(.815+.322*R*sin(b))
+  for(let k=0;k<56;k++){
+   const b=a-k*.027
+   pencil(c,X(b),Y(b),X(b-.027),Y(b-.027),1.8,j%2?'#fffef1':'#25559a',.95*(1-k/56))
+  }
+  sparkle(X(a),Y(a),S*.016,1,j%2===0,a)
+ }
+ seed=58;collector(u,S)
+}
+
 function draw(){
  if(currentSong===$('starSong'))return starPaper()
  if(!currentSong)return homePaper()
  if(birds.includes(currentSong))return flight()
  meadow()
+ if(meadowFade){
+  const u=audio.currentTime||0
+  if(u>=4.4||!moving){meadowFade=null;return}
+  const mix=easeFlight(.45,4.4,u)
+  c.save();c.globalAlpha=1-mix
+  c.drawImage(meadowFade.canvas,0,0,w,h);c.restore()
+ }
 }
 
 function tick(now){
