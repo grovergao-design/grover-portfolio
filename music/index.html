@@ -623,7 +623,13 @@ function flight(){
   }
   else{
    const top=Math.round(scale*.32),bottom=Math.round(scale*.46)
-   c.drawImage(paper,0,0,w,h)
+   if(tallPhone){
+    // Keep both clouds on one undistorted slice. Extend only the paper below them.
+    const cloudEnd=Math.round(scale*.17)
+    c.drawImage(paper,0,0,W,H*.17,0,0,w,cloudEnd)
+    c.drawImage(paper,0,H*.17,W,H*.15,0,cloudEnd,w,h*.32-cloudEnd)
+    c.drawImage(paper,0,H*.32,W,H*.68,0,h*.32,w,h*.68)
+   }else c.drawImage(paper,0,0,w,h)
    c.save();c.beginPath();c.rect(0,0,w*.868,h);c.clip()
    rows.push([0,.32,0,top])
    c.drawImage(paper,0,0,W,H*.32,0,0,w,top)
@@ -683,7 +689,14 @@ function flight(){
   }
   trace(left,false)
   for(const [x,y] of edge.slice(10,15))c.lineTo(x*w,h-(h-rows.at(-1)[2])*(1-y)/.46)
-  for(const [x,y] of edge.slice(15))c.lineTo(w*x,h*y)
+  for(const [x,y] of edge.slice(15)){
+   let edgeY=h*y
+   if(tallPhone&&y<.32){
+    const cloudEnd=Math.round(w*992/1586*.17)
+    edgeY=y<=.17?cloudEnd*y/.17:cloudEnd+(h*.32-cloudEnd)*(y-.17)/.15
+   }
+   c.lineTo(w*x,edgeY)
+  }
  }
  c.closePath();c.clip()
  // Use the same bottom slice as the paper renderer, including rounding on tall screens.
