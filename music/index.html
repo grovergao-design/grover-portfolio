@@ -597,6 +597,8 @@ function flight(){
  const b=breeze
  b.x+=(b.tx-b.x)*.21;b.y+=(b.ty-b.y)*.21
  b.p+=(b.aim-b.p)*.17;b.aim*=.90
+ const collageZoom=tallPhone?1.38:1
+ const collageX=a=>tallPhone?w*(.067+(a-.067)*collageZoom):paperX(a)
  const rows=[]
  if(paper.naturalWidth){
   const W=paper.naturalWidth,H=paper.naturalHeight,scale=Math.min(h,w*H/W)
@@ -628,15 +630,25 @@ function flight(){
    }
    rows.push([.54,1,h-bottom,h])
    c.drawImage(paper,0,H*.54,W,H*.46,0,h-bottom,w,bottom)
+   if(tallPhone){
+    // Enlarge only the lower-left scrap, anchored at the patterned seam.
+    const ph=bottom/.46*collageZoom
+    c.save();c.beginPath()
+    c.moveTo(0,h);c.lineTo(0,h-ph*.37);c.lineTo(collageX(.36),h-ph*.37)
+    c.lineTo(collageX(.36),h-ph*.16);c.lineTo(collageX(.325),h-ph*.075)
+    c.lineTo(collageX(.325),h);c.clip()
+    c.drawImage(paper,collageX(0),h-ph,w*collageZoom,ph)
+    c.restore()
+   }
    c.restore()
   }
  }
  if(lettering){
-  const sw=Math.min(w*(portraitView?.21:.155),h*.22)
+  const sw=Math.min(w*(tallPhone?.30:portraitView?.21:.155),h*.22)
   c.drawImage(lettering,paperX(.105),h*(portraitView?.047:.085),sw,sw*260/410)
  }
  if(titleInk.naturalWidth){
-  const sw=Math.min(w*(portraitView?.375:.31),h*.52),sh=sw*435/964
+  const sw=Math.min(w*(tallPhone?.455:portraitView?.375:.31),h*.52),sh=sw*435/964
   c.save();c.globalCompositeOperation='multiply'
   c.drawImage(titleInk,0,120,964,435,paperX(.88)-sw,h-sh-.038*Math.min(h,w*.626),sw,sh)
   c.restore()
@@ -670,7 +682,7 @@ function flight(){
  const photoH=rows.length===1?h:(h-rows.at(-1)[2])/.46
  c.beginPath();c.rect(0,0,w,h)
  for(let j=0;j<photoEdge.length;j++){
-  const [px,py]=photoEdge[j],X=paperX(px/1586),Y=h-photoH*(1-py/992)
+  const [px,py]=photoEdge[j],X=collageX(px/1586),Y=h-photoH*collageZoom*(1-py/992)
   if(j===0)c.moveTo(X,Y)
   else c.lineTo(X,Y)
  }
@@ -1542,7 +1554,7 @@ function bottleLight(){
  const g=surface(160,160),saved=seed;seed=196
  for(let j=0;j<33000;j++){
   const r=79*Math.sqrt(rand()),a=rand()*PI*2
-  g.fillStyle=j%3?'#ffd477':'#ffedac'
+  g.fillStyle=j%3?'#ffc12a':'#ffe674'
   g.globalAlpha=(1-r/80)**2*(.1+.55*rand())
   g.fillRect(80+r*cos(a),80+r*sin(a),1.7,1.7)
  }
@@ -1552,11 +1564,14 @@ function collector(u,S){
  const n=Math.floor(u/34),p=u%34,dir=n%2?-1:1,keep=n%3!==1
  const E=(a,b)=>easeFlight(a,b,p)
  const reach=E(11,14.6)-E(16,19.4),hold=E(16,19.4)-E(22,24.5)
- const progress=.54*E(0,11.8)+.46*E(23,34)
+ // Choose a destination first. The hand and the star meet there at full extension.
+ const stop=[.63,.45,.52,.69,.43,.58,.67,.48,.55][n%9]
+ const angle=2.35+.14*sin(n*4.1)
+ const progress=stop*E(1.3,11.8)+(1-stop)*E(23,34)
  const unit=Math.min(h*.00232,w*.00455)*(lightMode?.86:.96),distance=Math.min(w*.46,unit*224)
  const X=w*.5+dir*(progress-.5)*distance,Y=h*.821+S*.015*sin(PI*progress)
  const stride=progress*distance/24*PI
- const walk=E(0,2)-E(9.5,11.8)+E(23,25)-E(32,34)
+ const walk=E(1.3,3)-E(9.5,11.8)+E(23,25)-E(32,34)
  const bob=walk*sin(stride)**2*1.3
  c.save();c.translate(X,Y);c.scale(unit*dir,unit)
  function patch(id,path,x,y,angle=0,stretch=1){
@@ -1587,7 +1602,7 @@ function collector(u,S){
  const sleeve='M-4 0 Q0 -5 4 0 L2.6 22 Q0 26 -2.7 22Z'
  const cuff='M-2.8 0 Q0 -3 2.7 0 L1.5 22 L-1.7 22Z'
  const cradle=1-reach-hold
- const theta=.16+reach*2.19+hold*.69+cradle*.11,bend=.1+hold*1.68+cradle*1.72
+ const theta=.16+reach*(angle-.16)+hold*.69+cradle*.11,bend=.1+hold*1.68+cradle*1.72
  const ex=5+20*sin(theta),ey=-78+20*cos(theta)
  const hx=(ex+21*sin(theta+bend))*(1-cradle)+cradle*(22+.7*swing),hy=(ey+21*cos(theta+bend))*(1-cradle)-cradle*61
  limb('sleeve',sleeve,5,-78,ex,ey)
@@ -1612,11 +1627,18 @@ function collector(u,S){
  if(collected>0){
   let pulse=0
   for(let j=0;j<collected;j++)pulse=Math.max(pulse,glint(j)*Math.min(1,collected-j))
-  const radius=12+collected*2.7+pulse*2.5
-  c.save();c.globalAlpha=Math.min(1,collected)*(.27+.06*collected+.16*pulse)
+  const radius=17+collected*2.9+pulse*3
+  c.save();c.globalAlpha=Math.min(1,collected)*(.54+.045*collected+.13*pulse)
   c.drawImage(bottleLight(),-radius,13-radius,2*radius,2*radius);c.restore()
  }
  c.drawImage(rubbedGlass(false),-14,-3,28,28)
+ if(collected>0){
+  const radius=10+collected*1.3
+  const core=c.createRadialGradient(0,13,0,0,13,radius)
+  core.addColorStop(0,'#ffe376');core.addColorStop(.46,'#ffbd26ab');core.addColorStop(1,'#ffb71900')
+  c.save();c.globalAlpha=Math.min(1,collected)*(.59+.12*glint(0))
+  c.fillStyle=core;c.fillRect(-radius,13-radius,radius*2,radius*2);c.restore()
+ }
  lights.forEach(([x,y],i)=>{
   const bright=i<count?1:i===count&&keep?E(21.45,21.8):0
   if(!bright)return
@@ -1638,19 +1660,24 @@ function collector(u,S){
   pencil(c,-5+j*.34,-76,-8+j*.38,ey2-3,1.05,'#878794',.24)
   pencil(c,elbow+1,ey2+3+j*.24,wristX,wristY+2+j*.28,.69,'#9e9ba2',.26)
  }
- const rise=E(5,14.6),drop=keep?E(19.6,21.7):0
+ const drop=keep?E(19.6,21.7):0
  const px=hx+9*sin(palm),py=hy+9*cos(palm)
  const [destX,destY]=lights[count]||[0,10]
  const inside=easeFlight(.64,1,drop)
- const sx=p<14.6?38+18*(1-rise):px+(jarX-px)*easeFlight(0,.65,drop)+destX*inside
- const sy=p<14.6?-115-21*(1-rise):py+(jarY+destY-py)*drop*drop
+ // Undo the walker transform until contact, including the rise of each step.
+ const aimX=5+20*sin(angle)+21*sin(angle+.1)+9*sin(angle+.2)
+ const aimY=-78+20*cos(angle)+21*cos(angle+.1)+9*cos(angle+.2)
+ const fixedX=aimX+(stop-progress)*distance/unit
+ const fixedY=aimY+bob+S*.015*(sin(PI*stop)-sin(PI*progress))/unit
+ const sx=p<14.6||!keep?fixedX:px+(jarX-px)*easeFlight(0,.65,drop)+destX*inside
+ const sy=p<14.6||!keep?fixedY:py+(jarY+destY-py)*drop*drop
  const glow=E(14.5,15.25)-E(15.25,16.6)+(keep?.65*(E(18.3,19.6)-E(19.6,21.3)):0)
- const lit=E(1,4)*(1-(keep?E(21.45,21.8):E(15.1,16.05)))
+ const lit=E(.45,.98)*(1-(keep?E(21.45,21.8):E(15.1,16.05)))
  if(!keep&&p>14.65&&p<16.9){
   const burst=E(14.65,16.9)
   for(let i=0;i<9;i++){
    const a=i*2.4,r=burst*(14+i)
-   sparkle(38+r*cos(a),-115+r*sin(a),2.3,1-burst,true,a,5)
+   sparkle(fixedX+r*cos(a),fixedY+r*sin(a),2.3,1-burst,true,a,5)
   }
  }
  if(lit){
