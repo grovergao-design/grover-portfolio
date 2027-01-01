@@ -602,6 +602,7 @@ function flight(){
  b.x+=(b.tx-b.x)*.21;b.y+=(b.ty-b.y)*.21
  b.p+=(b.aim-b.p)*.17;b.aim*=.90
  const collageZoom=tallPhone?1.38:1
+ const collageLift=tallPhone?Math.round(Math.min(w*.135,h*.081)):0
  const collageX=a=>tallPhone?w*(.067+(a-.067)*collageZoom):paperX(a)
  const rows=[]
  if(paper.naturalWidth){
@@ -638,10 +639,12 @@ function flight(){
     // Enlarge only the lower-left scrap, anchored at the patterned seam.
     const ph=bottom/.46*collageZoom
     c.save();c.beginPath()
-    c.moveTo(0,h);c.lineTo(0,h-ph*.37);c.lineTo(collageX(.36),h-ph*.37)
-    c.lineTo(collageX(.36),h-ph*.16);c.lineTo(collageX(.325),h-ph*.075)
+    c.moveTo(0,h);c.lineTo(0,h-ph*.37-collageLift);c.lineTo(collageX(.36),h-ph*.37-collageLift)
+    c.lineTo(collageX(.36),h-ph*.16-collageLift);c.lineTo(collageX(.325),h-ph*.075-collageLift)
     c.lineTo(collageX(.325),h);c.clip()
-    c.drawImage(paper,collageX(0),h-ph,w*collageZoom,ph)
+    // Extend the clear paper below the lifted scrap, covering its original print.
+    c.drawImage(paper,W*.21,H*.37,W*.47,H*collageLift/ph,0,h-collageLift-1,w*.48,collageLift+1)
+    c.drawImage(paper,collageX(0),h-ph-collageLift,w*collageZoom,ph)
     c.restore()
    }
    c.restore()
@@ -686,7 +689,7 @@ function flight(){
  const photoH=rows.length===1?h:(h-rows.at(-1)[2])/.46
  c.beginPath();c.rect(0,0,w,h)
  for(let j=0;j<photoEdge.length;j++){
-  const [px,py]=photoEdge[j],X=collageX(px/1586),Y=h-photoH*collageZoom*(1-py/992)
+  const [px,py]=photoEdge[j],X=collageX(px/1586),Y=h-collageLift-photoH*collageZoom*(1-py/992)
   if(j===0)c.moveTo(X,Y)
   else c.lineTo(X,Y)
  }
