@@ -182,7 +182,7 @@ main:before{display:none}
 </div><small class="credit">© 2026 Grover Gao</small></div></aside>
 <section id="sheet" aria-label="曲目" inert>
 <button id="close" aria-label="關閉曲目"><svg width="18" viewBox="0 0 18 18" stroke="currentColor"><path d="M2 2L16 16M16 2L2 16"/></svg></button>
-<section class="panel" id="set0" inert><h3>叢生<span>Grow thickly</span></h3><div class="list"><button class="track" id="song" aria-label="播放 叢生 Grow thickly"><span>叢生<span lang="en">Grow thickly</span></span></button></div></section>
+<section class="panel" id="set0" inert><h3>叢生<span>Grow thickly</span></h3><div class="list"><button class="track" id="adventure" aria-label="播放 探險 Adventure"><span>探險<span lang="en">Adventure</span></span></button><button class="track" id="song" aria-label="播放 叢生 Grow thickly"><span>叢生<span lang="en">Grow thickly</span></span></button></div></section>
 <section class="panel" id="set1" inert><h3>候鳥<span>Migratory bird</span></h3><ol class="list" aria-label="候鳥曲目" tabindex="0">
 <li><button class="track" data-src="./migratory-bird/01.mp3"><span>候鳥<span lang="en">Migratory bird</span></span></button></li>
 <li><button class="track" data-src="./migratory-bird/02.mp3"><span>度冬地<span lang="en">Wintering area</span></span></button></li>
@@ -351,6 +351,8 @@ $('close').onclick=$('shade').onclick=()=>selectAlbum(-1)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(selected>=0)selectAlbum(-1);else if(compact.matches)browse(false)}})
 const birds=[...document.querySelectorAll('#set1 [data-src]')]
 let currentSong=null,handoff=false,previousPage=null
+const meadowTracks=[$('adventure'),$('song')]
+$('adventure').dataset.src='./adventure.mp3'
 $('song').dataset.src='./grow-thickly.mp3'
 function choose(btn){
  if(btn!==currentSong){
@@ -365,7 +367,7 @@ function choose(btn){
   currentSong?.removeAttribute('aria-current')
   document.body.classList.remove('home')
   currentSong=btn
-  if(btn===$('song')&&!bed)layout()
+  if(meadowTracks.includes(btn)&&!bed)layout()
   btn.setAttribute('aria-current','true')
   const name=btn.querySelector('span').firstChild.textContent
   $('songName').textContent=name;document.title=name+' — Grover Gao'
@@ -373,17 +375,19 @@ function choose(btn){
   audio.load?.()
   draw()
   seek.value=0
-  albumButtons.forEach((b,i)=>b.classList.toggle('current',b.getAttribute('aria-controls')===(btn===$('song')?'set0':'set1')))
+  albumButtons.forEach((b,i)=>b.classList.toggle('current',b.getAttribute('aria-controls')===(meadowTracks.includes(btn)?'set0':'set1')))
  }
  play.click()
 }
-for(const btn of [$('song'),...birds])btn.onclick=()=>{choose(btn);if(compact.matches)browse(false);else selectAlbum(-1)}
+for(const btn of [...meadowTracks,...birds])btn.onclick=()=>{choose(btn);if(compact.matches)browse(false);else selectAlbum(-1)}
 audio.addEventListener('ended',()=>{
+ if(currentSong===meadowTracks[0])return choose(meadowTracks[1])
  const index=birds.indexOf(currentSong)
  if(index>=0&&birds[index+1])choose(birds[index+1])
 })
-audio.addEventListener('play',()=>{if(currentSong===$('song'))$('song').setAttribute('aria-label','暫停 叢生 Grow thickly')})
-audio.addEventListener('pause',()=>$('song').setAttribute('aria-label','播放 叢生 Grow thickly'))
+for(const event of ['play','pause'])audio.addEventListener(event,()=>{
+ for(const btn of meadowTracks)btn.setAttribute('aria-label',(btn===currentSong&&!audio.paused?'暫停 ':'播放 ')+btn.innerText.replace(/\s+/g,' '))
+})
 addEventListener('keydown',e=>{
  if(currentSong&&e.code==='Space'&&e.target===document.body){e.preventDefault();play.click()}
 })
@@ -400,7 +404,7 @@ function resize(){
  w=canvas.width=Math.round(canvas.clientWidth*ratio);h=canvas.height=Math.round(canvas.clientHeight*ratio);s=Math.min(h,w*1.35)
  
  bed=null
- if(currentSong===$('song'))layout()
+ if(meadowTracks.includes(currentSong))layout()
  const noise=surface(200,200),pixels=noise.createImageData(200,200)
  for(let i=0;i<pixels.data.length;i+=4){pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=rand()*255;pixels.data[i+3]=19}
  noise.putImageData(pixels,0,0);grain=c.createPattern(noise.canvas,'repeat')
@@ -971,7 +975,7 @@ function portrait(part){
   const front=part==='front'
   // Several broken, off-centre fans of quills around an unoutlined paper face.
   chalk(front?'M-50 9 Q-50 -45 2 -43 Q48 -41 49 3 Q35 20 13 22 L1 31 L-15 22 Q-48 16 -50 9':'M-56 14 Q-57 -34 -12 -39 Q19 -40 38 -9 L64 2 Q39 30 -4 29 Q-49 31 -56 14','#fffdf4')
-  const palette=['#53646d','#5089a2','#85837f','#3e718f','#46515a','#b47a59']
+  const palette=['#634330','#ab7952','#89705a','#80512f','#46322a','#c69262']
   function quill(x,y,angle,len,i){
    const dx=cos(angle),dy=sin(angle),curve=(rand()-.5)*3.5
    const col=palette[i%palette.length]
@@ -987,7 +991,7 @@ function portrait(part){
    }
   }
   if(front){
-   line([-27,-5,-29,-11,-26,-14,-22,-14,-19,-10],.9,'#477890')
+   line([-27,-5,-29,-11,-26,-14,-22,-14,-19,-10],.9,'#87583c')
    line([22,-8,25,-13,30,-12,32,-8,28,-6],.93,'#af5a38')
    dot(-11,5,2.1);dot(13,4,2)
    line([-10,14,-7,21,-1,26,5,26,10,22,13,14],.86,'#b35b37')
@@ -1039,17 +1043,25 @@ function hideInGrass(i,u,show,floor,span,size){
  c.drawImage(thicket(true),-span*.5,top-3+sin(t)*1.3,span,50)
 }
 
-function peek(i,u,show,floor,grow,size){
- const nap=u>236||i===4,hop=i===2||i===8
- const facing=i===7||i===2||i===10?-1:1
- const scale=(.304+.024*grow)*size
+function wander(i,u,a,b,floor,span,size){
+ const direction=[-1,-1,1,-1,-1,-1,0,1,1,-1,1,1][i]
+ const scale=(.304+.024*easeFlight(0,220,u))*size
+ const stage=Math.max(0,Math.min(1,(u-a)/(b-a)))
+ // Pause to sniff, then pick up the same footfall when moving again.
+ const pause=.18*easeFlight(.36,.54,stage)
+ const progress=(stage-pause)/.82
+ const stride=(span+scale*160)*progress
+ const phase=stride/(scale*27)*PI
+ const walking=1-(easeFlight(.35,.38,stage)-easeFlight(.52,.55,stage))
+ const lift=walking*Math.abs(sin(phase))*1.4
+ const sniff=(1-walking)*sin(u*3)*.16
  c.save()
- c.translate(hop?11*sin(u*1.4):0,floor+42-(65+(hop?6*Math.abs(sin(u*3)):0))*show)
- c.scale(facing*scale,scale)
- c.rotate(-.09+(nap?.04:.15)*sin(u*1.65+i))
- for(const side of [-1,1])stamp('leg',side*25-8,29,side*(nap?.38:.68*sin(u*4)))
+ c.translate(direction*(progress-.5)*(span+scale*160),floor-22-6*sin(i*5)-lift-3*sin(progress*PI))
+ c.scale(direction*scale,scale)
+ c.rotate(-.07+.05*sin(phase)*walking+sniff)
+ for(const side of [-1,1])stamp('leg',side*25-8,29,side*.64*sin(phase)*walking)
  c.scale(1,1+.024*sin(u*2.3))
- stamp(nap&&u<236||u%3.7<.2?'sleep':'awake',0,0)
+ stamp(u%3.7<.21?'sleep':'awake',0,0)
  c.restore()
 }
 // Each mark sits on its own pivot. Longer ruled lines flex along their length.
@@ -1210,28 +1222,29 @@ function meadow(){
    c.fillRect(X+cos(j*2.4)*Math.sqrt(j)*F*.8,Y+sin(j*2.4)*Math.sqrt(j)*F*.8,1.4*F,1.6*F)
   }
  }
- const visits=[[0,17,5],[24,40,3],[46,59,8],[66,83,1],[91,108,7],[115,131,10],[139,156,4],[162,179,2],[184,200,9],[204,218,0],[222,235,11],[239,280,5]]
+ const visits=[[0,17,5],[24,40,3],[46,59,8],[66,83,1],[91,108,7],[115,131,10],[139,156,4],[162,179,2],[184,200,9],[204,218,0],[222,235,11],[239,268,5]]
  for(let i=0;i<12;i++){
   const [X,Y,W,H]=cells[i],D=Math.min(W,H)/100
   c.save();c.clip(outlines[i]);windMarks(i,X,Y,W,H,t);c.translate(X+W*.5,Y+H*.51);c.scale(D,D)
   const floor=.49*H/D,span=W/D,size=Math.min(1.24,Math.sqrt(W*H)/(100*D))
   const visit=visits.find(([a,b,n])=>n===i&&u>=a-4&&u<=b)
   const presence=visit?E(visit[0]-4,visit[0]+2)*(1-E(visit[1]-3,visit[1])):0
-  if(i===5&&u<25||i===3&&u>=20&&u<45||i===7&&u>86&&u<113){
-   const start=i===5?0:i===3?24:91,end=i===5?17:i===3?40:108
+  if(i===5&&u<25){
+   const start=0,end=17
    c.save();c.globalAlpha=E(start-4,start)*(1-E(end,end+4));hideInGrass(i,u,E(start?start:-16,start+3)*(1-E(end-3,end)),floor,span,size);c.restore()
   }else if(visit){
-   const [a,b]=visit,show=E(a?a:-18,a+3)*(1-E(b-3,b))
-   peek(i,u,show,floor,E(0,220),size)
+   wander(i,u,visit[0],visit[1],floor,span,size)
   }
   if(i===6){
    const k=E(5,222),height=57*Math.sqrt(k),X=gust*height+sin(t)*1.4
    c.save();c.globalAlpha=1-E(15,76)*.94;stamp('seed',0,31,-.4,.44);c.restore()
    petal(0,30,Math.atan2(X,height),height,1.6,'#598235','#42602c')
-   for(let j=0;j<26;j++){
-    const grow=E(9+j*7,39+j*7),a=(.85+.47*sin(j*7.1))*(j%2?1:-1)
-    if(grow)petal(X*j/30-2,29-j/37*height,a+gust,(37-j*.94)*grow,(5.1+1.5*cos(j))*grow,['#6fa647','#bad768','#468747','#8ac96a'][j%4],'#48753489')
-   }
+   // Low rosette with an open stem and irregular, fleshy leaves.
+   const leaves=[[-.91,18,5,0],[1.23,25,6,1],[-1.48,32,5,2],[.56,19,5,3],[-.42,15,4,1],[1.67,19,4,0],[-1.18,22,5,3]]
+   leaves.forEach(([angle,length,width,tint],j)=>{
+    const grow=E(8+j*21,47+j*21)
+    if(grow)petal(j%2?2:-2,29+2*sin(j*4),angle+gust*.6,length*grow,width*grow,['#619443','#acc85a','#468747','#8ac96a'][tint],'#48753489')
+   })
    bloom(X,30-height,E(225,258)*1.02)
   }else{
    const gap=visits.filter(v=>v[2]===i).reduce((q,[a,b])=>q*(1-E(a-4,a)*(1-E(b,b+4))),1)
