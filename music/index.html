@@ -93,7 +93,10 @@ footer{bottom:5vh;left:auto;align-items:flex-end}
 .list button.track:hover>span{transform:translateX(3px)}
 .list button.track>span{padding-right:5px}
 @media(max-width:500px){.list{padding-left:0}.list button.track{gap:5px;font-size:13px}.list .track [lang=en]{font-size:12px}}
-.list button.track{text-align:left}.list button.track:disabled{color:#757b73;cursor:default}.list .track[aria-current=true]>span{color:#224927;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.list button.track{text-align:left}.list button.track:disabled{color:#757b73;cursor:default}.list .track[aria-current=true]>span{color:#224927;font-weight:500;position:relative}
+.list .track[aria-current=true]>span::before{content:"";position:absolute;left:-12px;top:3px;bottom:3px;width:1.5px;background:currentColor}
+#sheet .panel .list{margin-left:-13px;padding-left:13px}
+.list button.track:hover>span span{transform:none}
 
 main{color:#233537;background:#fafafa}
 main:before{display:none}
@@ -382,6 +385,7 @@ function choose(btn){
   audio.pause()
   currentSong?.removeAttribute('aria-current')
   document.body.classList.remove('home')
+  starPoint=null;starlight.fill(0)
   currentSong=btn
   if(meadowTracks.includes(btn)&&!bed)layout()
   btn.setAttribute('aria-current','true')
@@ -588,6 +592,18 @@ function tape(rows){
  c.drawImage(tapeLayer,0,0)
 }
 
+// Keep the original pencil marks, including the small grey cloud, together on phones.
+let cleanPaper
+function mobileSky(){
+ if(!cleanPaper){
+  const g=surface(paper.naturalWidth,paper.naturalHeight)
+  g.drawImage(paper,0,0)
+  g.drawImage(paper,960,12,200,111,1260,12,200,111)
+  g.drawImage(paper,1030,141,82,57,1402,91,82,57)
+  cleanPaper=g.canvas
+ }
+ return cleanPaper
+}
 function flight(){
  const u=moving?(audio.currentTime||0)*201.552/(audio.duration||201.552):115, f=Math.floor(u*12)/12
  const elapsed=moving?(audio.currentTime||0):99
@@ -625,13 +641,13 @@ function flight(){
    if(tallPhone){
     // Keep both clouds on one undistorted slice. Extend only the paper below them.
     const cloudEnd=Math.round(scale*.17)
-    c.drawImage(paper,0,0,W,H*.17,0,0,w,cloudEnd)
+    c.drawImage(mobileSky(),0,0,W,H*.17,0,0,w,cloudEnd)
     c.drawImage(paper,0,H*.17,W,H*.15,0,cloudEnd,w,h*.32-cloudEnd)
     c.drawImage(paper,0,H*.32,W,H*.68,0,h*.32,w,h*.68)
    }else c.drawImage(paper,0,0,w,h)
    c.save();c.beginPath();c.rect(0,0,w*.868,h);c.clip()
    rows.push([0,.32,0,top])
-   c.drawImage(paper,0,0,W,H*.32,0,0,w,top)
+   c.drawImage(tallPhone?mobileSky():paper,0,0,W,H*.32,0,0,w,top)
    const middle=h-top-bottom,count=2*Math.floor(middle/(scale*.22)/2)+1
    for(let i=0;i<count;i++){
     const start=top+Math.round(middle*i/count),end=top+Math.round(middle*(i+1)/count)
@@ -655,6 +671,14 @@ function flight(){
    }
    c.restore()
   }
+ }
+ if(tallPhone&&paper.naturalWidth){
+  const scale=Math.min(w*.00132,h*.00085)
+  c.save();c.translate(w*.873-219*scale,h*.043);c.scale(scale,scale)
+  c.beginPath();c.moveTo(0,0);c.lineTo(189,0);c.lineTo(192,71)
+  c.lineTo(218,71);c.lineTo(218,131);c.lineTo(0,131);c.closePath();c.clip()
+  c.drawImage(paper,1265,14,219,131,0,0,219,131)
+  c.restore()
  }
  if(lettering){
   const sw=Math.min(w*(tallPhone?.30:portraitView?.21:.155),h*.22)
@@ -1723,6 +1747,28 @@ function arcStamp(x,y,rx,ry,angle,ground,color){
  c.save();c.translate(x,y);c.scale(rx/310,ry/310);c.rotate(angle)
  c.drawImage(trailBrushes.get(color),-8,-322);c.restore()
 }
+// Each star keeps its own afterglow so the music and the orbit stay on course.
+const starlight=new Float32Array(172)
+let starPoint=null
+const stage=canvas.closest('main')
+stage.addEventListener('pointermove',e=>{
+ if(lightMode||!moving||e.pointerType!=='mouse'||currentSong!==$('starSong'))return
+ const box=canvas.getBoundingClientRect()
+ starPoint=[(e.clientX-box.left)*w/box.width,(e.clientY-box.top)*h/box.height,w/box.width]
+})
+function releaseStars(){starPoint=null}
+stage.addEventListener('pointerleave',releaseStars)
+window.addEventListener('blur',releaseStars)
+function shimmer(id,X,Y,S){
+ if(lightMode||!moving)return 0
+ const level=starPoint?easeFlight(0,1,1-Math.hypot(X-starPoint[0],Y-starPoint[1])/(92*starPoint[2])):0
+ const value=starlight[id]+(level-starlight[id])*(level>starlight[id]?.24:.075)
+ starlight[id]=value
+ if(value<.005)return 0
+ const r=S*(.02+.025*value)
+ c.save();c.globalAlpha=.56*value;c.drawImage(bottleLight(),X-r,Y-r,r*2,r*2);c.restore()
+ return value
+}
 function starPaper(){
  const u=moving?audio.currentTime:15,S=Math.min(w,h)
  if(!nightPlate||nightPlate.width!==w||nightPlate.height!==h)nightPlate=makeNight()
@@ -1732,8 +1778,9 @@ function starPaper(){
   const X=rand()*w,Y=rand()*h*.6,phase=rand()*7
   const light=.5+.5*sin(phase+u*(.45+rand()*1.65))
   const r=S*(.004+rand()*.012)
-  if(j%5===0)sparkle(X,Y,r*(.72+.35*light),.2+light*.78,j%4===0,phase*.33,4+(j/5)%3)
-  else{c.save();c.globalAlpha=.14+.75*light;pencil(c,X-1,Y,X+1,Y+.5,r*.14,'#fffada');c.restore()}
+  const glow=shimmer(j,X,Y,S)
+  if(j%5===0)sparkle(X,Y,r*(.72+.35*light+.52*glow),.2+light*.78+.74*glow,j%4===0,phase*.33,4+(j/5)%3)
+  else{if(glow)sparkle(X,Y,S*.009,glow,true,phase,5);c.save();c.globalAlpha=.14+.75*light;pencil(c,X-1,Y,X+1,Y+.5,r*.14,'#fffada');c.restore()}
  }
  // Fragments of circular paths around a pole above the walker.
  for(let j=0;j<17;j++){
@@ -1746,7 +1793,7 @@ function starPaper(){
    const b=a-k*.022
    if(Y(b)<h*.60)pencil(c,X(b),Y(b),X(b-.022),Y(b-.022),.9+rand(),j%3?'#c9e5fc':'#fff6ca',.76*(1-k/41))
   }
-  if(Y(a)<h*.59)sparkle(X(a),Y(a),S*.012,.9,false,j*.61,4+j%3)
+  if(Y(a)<h*.59){const glow=shimmer(155+j,X(a),Y(a),S);sparkle(X(a),Y(a),S*(.012+.007*glow),.9+.1*glow,false,j*.61,4+j%3)}
  }
  // Each meteor develops on a fixed piece of sky, then fades in place.
  const shot=Math.floor(u/18),age=u%18
