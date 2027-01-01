@@ -927,6 +927,40 @@ function portrait(part){
   }
   g.restore()
  }
+ // Use the silhouette only to guide each pass. Leave the chalk ends untrimmed.
+ function chalk(shape,col){
+  const guide=new Path2D(shape)
+  g.save();g.resetTransform()
+  for(let pass=0;pass<3;pass++){
+   const slope=[-.58,.32,-.86][pass]
+   for(let offset=-96;offset<100;offset+=1.1+rand()*1.35){
+    let lo,hi
+    for(let y=-46;y<=34;y++){
+     if(g.isPointInPath(guide,offset+slope*y,y)){lo??=y;hi=y}
+    }
+    if(lo===undefined)continue
+    const start=lo+rand()*11-5,end=hi+rand()*10-5
+    const pressure=.22+rand()*.65
+    g.save();g.translate(240,240);g.scale(3,3)
+    for(let k=0;k<9;k++){
+     const x=offset+rand()*4-2
+     g.strokeStyle=k===0&&rand()<.32?'#d2bba8':col
+     g.globalAlpha=pressure*(.22+rand()*.5)
+     g.lineWidth=.33+rand()*.86
+     g.beginPath()
+     for(let y=start+rand()*4;y<end+rand()*3;y+=2)
+      g.lineTo(x+y*slope+sin(y*.17+offset)*.68+rand()*.85,y)
+     g.stroke()
+    }
+    g.restore()
+   }
+  }
+  g.restore()
+  const grain=g.getImageData(0,0,480,480)
+  for(let j=3;j<grain.data.length;j+=4)grain.data[j]*=rand()<.085?rand()*.45:.87+rand()*.25
+  g.putImageData(grain,0,0)
+  seed=4276181154 // Keep the approved quill and facial strokes stable.
+ }
  if(part==='seed'){
   rub('M-19 2 Q0 -22 18 -4 Q14 17 -19 2','#d89c55')
   line([-19,2,-9,-6,3,-10,13,-9,18,-4,11,5,1,7,-19,2],1.6)
@@ -936,7 +970,7 @@ function portrait(part){
  }else{
   const front=part==='front'
   // Several broken, off-centre fans of quills around an unoutlined paper face.
-  rub(front?'M-50 9 Q-50 -45 2 -43 Q48 -41 49 3 Q35 20 13 22 L1 31 L-15 22 Q-48 16 -50 9':'M-56 14 Q-57 -34 -12 -39 Q19 -40 38 -9 L64 2 Q39 30 -4 29 Q-49 31 -56 14','#fffdf4')
+  chalk(front?'M-50 9 Q-50 -45 2 -43 Q48 -41 49 3 Q35 20 13 22 L1 31 L-15 22 Q-48 16 -50 9':'M-56 14 Q-57 -34 -12 -39 Q19 -40 38 -9 L64 2 Q39 30 -4 29 Q-49 31 -56 14','#fffdf4')
   const palette=['#53646d','#5089a2','#85837f','#3e718f','#46515a','#b47a59']
   function quill(x,y,angle,len,i){
    const dx=cos(angle),dy=sin(angle),curve=(rand()-.5)*3.5
@@ -996,21 +1030,21 @@ function thicket(front){
  g.putImageData(px,0,0)
  seed=old;parts[key]=g.canvas;return g.canvas
 }
-function hideInGrass(i,u,show,floor,span){
+function hideInGrass(i,u,show,floor,span,size){
  const top=floor-45,xx=sin(u*.8)*2
  c.drawImage(thicket(false),-span*.5,top-37,span,79)
- c.save();c.translate(xx,top+58-76*show);c.rotate(.12*sin(u*2))
- stamp('front',0,-3,0,.58)
+ c.save();c.translate(xx,top+58-71*show);c.rotate(.12*sin(u*2))
+ stamp('front',0,0,0,.34*size)
  c.restore()
  c.drawImage(thicket(true),-span*.5,top-3+sin(t)*1.3,span,50)
 }
 
-function peek(i,u,show,floor,grow){
+function peek(i,u,show,floor,grow,size){
  const nap=u>236||i===4,hop=i===2||i===8
  const facing=i===7||i===2||i===10?-1:1
- const scale=.45+.12*grow
+ const scale=(.304+.024*grow)*size
  c.save()
- c.translate(hop?11*sin(u*1.4):0,floor+42-(76+(hop?6*Math.abs(sin(u*3)):0))*show)
+ c.translate(hop?11*sin(u*1.4):0,floor+42-(65+(hop?6*Math.abs(sin(u*3)):0))*show)
  c.scale(facing*scale,scale)
  c.rotate(-.09+(nap?.04:.15)*sin(u*1.65+i))
  for(const side of [-1,1])stamp('leg',side*25-8,29,side*(nap?.38:.68*sin(u*4)))
@@ -1180,15 +1214,15 @@ function meadow(){
  for(let i=0;i<12;i++){
   const [X,Y,W,H]=cells[i],D=Math.min(W,H)/100
   c.save();c.clip(outlines[i]);windMarks(i,X,Y,W,H,t);c.translate(X+W*.5,Y+H*.51);c.scale(D,D)
-  const floor=.49*H/D,span=W/D
+  const floor=.49*H/D,span=W/D,size=Math.min(1.24,Math.sqrt(W*H)/(100*D))
   const visit=visits.find(([a,b,n])=>n===i&&u>=a-4&&u<=b)
   const presence=visit?E(visit[0]-4,visit[0]+2)*(1-E(visit[1]-3,visit[1])):0
   if(i===5&&u<25||i===3&&u>=20&&u<45||i===7&&u>86&&u<113){
    const start=i===5?0:i===3?24:91,end=i===5?17:i===3?40:108
-   c.save();c.globalAlpha=E(start-4,start)*(1-E(end,end+4));hideInGrass(i,u,E(start?start:-16,start+3)*(1-E(end-3,end)),floor,span);c.restore()
+   c.save();c.globalAlpha=E(start-4,start)*(1-E(end,end+4));hideInGrass(i,u,E(start?start:-16,start+3)*(1-E(end-3,end)),floor,span,size);c.restore()
   }else if(visit){
    const [a,b]=visit,show=E(a?a:-18,a+3)*(1-E(b-3,b))
-   peek(i,u,show,floor,E(0,220))
+   peek(i,u,show,floor,E(0,220),size)
   }
   if(i===6){
    const k=E(5,222),height=57*Math.sqrt(k),X=gust*height+sin(t)*1.4
