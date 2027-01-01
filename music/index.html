@@ -197,7 +197,7 @@ main:before{display:none}
 <li><button class="track" data-src="./migratory-bird/11.mp3"><span>那雙翅膀劃破天際<span lang="en">The wings across the sky</span></span></button></li>
 <li><button class="track" data-src="./migratory-bird/12.mp3"><span>抵達地平線<span lang="en">Arriving at the horizon</span></span></button></li>
 </ol></section>
-<section class="panel" id="set2" inert><h3>星流跡<span>Star trail</span></h3><div class="list"><p class="track">尚無曲目</p></div></section>
+<section class="panel" id="set2" inert><h3>星流跡<span>Star trail</span></h3><div class="list"><button class="track" id="starSong" data-src="./star-trail.mp3" aria-label="播放 星流跡 Star trail"><span>星流跡<span lang="en">Star trail</span></span></button></div></section>
 </section><div id="shade" aria-hidden="true"></div>
 <main>
 <canvas aria-hidden="true"></canvas>
@@ -375,18 +375,18 @@ function choose(btn){
   audio.load?.()
   draw()
   seek.value=0
-  albumButtons.forEach((b,i)=>b.classList.toggle('current',b.getAttribute('aria-controls')===(meadowTracks.includes(btn)?'set0':'set1')))
+  albumButtons.forEach((b,i)=>b.classList.toggle('current',b.getAttribute('aria-controls')===btn.closest('.panel').id))
  }
  play.click()
 }
-for(const btn of [...meadowTracks,...birds])btn.onclick=()=>{choose(btn);if(compact.matches)browse(false);else selectAlbum(-1)}
+for(const btn of [...meadowTracks,...birds,$('starSong')])btn.onclick=()=>{choose(btn);if(compact.matches)browse(false);else selectAlbum(-1)}
 audio.addEventListener('ended',()=>{
  if(currentSong===meadowTracks[0])return choose(meadowTracks[1])
  const index=birds.indexOf(currentSong)
  if(index>=0&&birds[index+1])choose(birds[index+1])
 })
 for(const event of ['play','pause'])audio.addEventListener(event,()=>{
- for(const btn of meadowTracks)btn.setAttribute('aria-label',(btn===currentSong&&!audio.paused?'暫停 ':'播放 ')+btn.innerText.replace(/\s+/g,' '))
+ for(const btn of [...meadowTracks,$('starSong')])btn.setAttribute('aria-label',(btn===currentSong&&!audio.paused?'暫停 ':'播放 ')+btn.innerText.replace(/\s+/g,' '))
 })
 addEventListener('keydown',e=>{
  if(currentSong&&e.code==='Space'&&e.target===document.body){e.preventDefault();play.click()}
@@ -1161,7 +1161,7 @@ function scumble(g,i,x,y,W,H){
 }
 const reedWind={x:-10,y:-10,strength:0,prev:0}
 addEventListener('pointermove',e=>{
- if(!moving||birds.includes(currentSong))return
+ if(!moving||!meadowTracks.includes(currentSong))return
  const rect=canvas.getBoundingClientRect()
  const X=(e.clientX-rect.left)/rect.width,Y=(e.clientY-rect.top)/rect.height
  if(X<0||X>1||Y<0||Y>1)return
@@ -1326,7 +1326,28 @@ function drawCovers(){
  }
 }
 
+// Follow the cover drawing along a rising arc, with a shorter span on phones.
+function starPaper(){
+ homePaper()
+ const u=audio.currentTime||0,S=Math.min(w,h),portrait=h>w
+ const icon=$('landing').children[2].querySelector('canvas')
+ c.save()
+ seed=522
+ for(let j=0;j<62;j++){
+  const X=rand()*w,Y=rand()*h,r=S*(.001+rand()*.003)
+  c.globalAlpha=.38+.29*sin(u*.92+j)
+  pencil(c,X-r,Y,X+r,Y,r*.62,'#706985')
+  if(j%5===0)pencil(c,X,Y-r*1.7,X,Y+r*1.7,r*.47,'#706985')
+ }
+ const a=u*.11,x0=w*(.50+.18*sin(a)),y0=h*(.51-.15*sin(a*.85))
+ const R=S*(portrait?.58:.38)*(1+.04*sin(u*1.8))
+ c.globalAlpha=.9
+ c.translate(x0,y0);c.rotate(.12*sin(a*1.2)-(portrait?.23:0))
+ c.drawImage(icon,-R*.5,-R*.39,R,R*.78)
+ c.restore()
+}
 function draw(){
+ if(currentSong===$('starSong'))return starPaper()
  if(!currentSong)return homePaper()
  if(birds.includes(currentSong))return flight()
  meadow()
