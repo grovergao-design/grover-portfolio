@@ -16,7 +16,7 @@ main,canvas,aside{position:absolute;inset:0}
 main{left:var(--rail);isolation:isolate;overflow:hidden}
 canvas{width:100%;height:100%;z-index:-2}
 main:before{content:'';position:absolute;inset:0;background:linear-gradient(#08141161,transparent 23%,transparent 60%,#061612bb);z-index:-1}
-aside{width:var(--rail);background:#fafaf7;color:#202522;display:flex;flex-direction:column;padding:clamp(16px,4vh,52px) calc(var(--rail)*.145) 3.5vh;overflow:auto;scrollbar-width:thin}
+aside{width:var(--rail);background:#fff;color:#202522;display:flex;flex-direction:column;padding:clamp(16px,4vh,52px) calc(var(--rail)*.145) 3.5vh;overflow:auto;scrollbar-width:thin}
 .mast{position:relative;flex:1;min-height:178px;margin-bottom:clamp(18px,6vh,90px)}
 .word{display:block;width:clamp(132px,11.5vw,186px);position:absolute;top:0;right:0;transform-origin:top right;transform:rotate(90deg) translateX(100%)}
 .player{position:absolute;inset:0 auto 0 -18px;display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -38,7 +38,7 @@ aside{z-index:4}
  .album:hover{color:#101913;opacity:1}
  .album:hover span{transform:translateX(6px)}
 }
-#sheet{position:absolute;inset:0 auto 0 var(--rail);width:min(360px,100% - var(--rail));background:#fafaf7f7;color:#19261f;z-index:3;clip-path:inset(0 100% 0 0);visibility:hidden;pointer-events:none;transition:clip-path .48s var(--ease),visibility 0s .48s;--space:clamp(18px,3vw,40px)}
+#sheet{position:absolute;inset:0 auto 0 var(--rail);width:min(360px,100% - var(--rail));background:#fff;color:#19261f;z-index:3;clip-path:inset(0 100% 0 0);visibility:hidden;pointer-events:none;transition:clip-path .48s var(--ease),visibility 0s .48s;--space:clamp(18px,3vw,40px)}
 #sheet.shown{visibility:visible;pointer-events:auto;clip-path:inset(0);transition:clip-path .62s var(--ease)}
 #close{position:absolute;right:14px;top:clamp(10px,3vh,36px);width:44px;z-index:2;transition:transform .5s var(--ease)}
 #close:hover{transform:rotate(90deg)}
@@ -924,7 +924,7 @@ function portrait(part){
   for(let j=-r;j<=r;j++)line([x-Math.sqrt(r*r-j*j),y+j,x+Math.sqrt(r*r-j*j),y+j],1.2)
  }
  function rub(path,col){
-  g.save();g.clip(new Path2D(path));g.fillStyle=col;g.globalAlpha=.95;g.fillRect(-80,-80,160,160)
+  g.save();g.clip(new Path2D(path));g.fillStyle=col;g.globalAlpha=.62;g.fillRect(-80,-80,160,160)
   for(let j=0;j<260;j++){
    const a=rand()*160-80,b=rand()*160-80
    pencil(g,a,b,a+18,b-24,2.7,j%2?'#fffbee':'#886054',.15)
@@ -961,14 +961,14 @@ function portrait(part){
   }
   g.restore()
   const grain=g.getImageData(0,0,480,480)
-  for(let j=3;j<grain.data.length;j+=4)grain.data[j]*=rand()<.085?rand()*.45:.87+rand()*.25
+  for(let j=3;j<grain.data.length;j+=4)grain.data[j]*=rand()<.16?rand()*.35:.79+rand()*.34
   g.putImageData(grain,0,0)
   seed=4276181154 // Keep the approved quill and facial strokes stable.
  }
  if(part==='seed'){
   rub('M-19 2 Q0 -22 18 -4 Q14 17 -19 2','#d89c55')
-  line([-19,2,-9,-6,3,-10,13,-9,18,-4,11,5,1,7,-19,2],1.6)
-  for(let j=-10;j<9;j+=4)line([j,3,j+7,-6],1.4,'#836038')
+  line([-19,2,-9,-6,3,-10,13,-9,18,-4,11,5,1,7,-19,2],.73,"#624938",.65)
+  for(let j=-10;j<9;j+=4)line([j,3,j+7,-6],.59,'#836038',.52)
  }else if(part==='leg'){
   line([-2,0,-1,7,2,10,6,10],.85)
  }else{
@@ -979,7 +979,10 @@ function portrait(part){
   function quill(x,y,angle,len,i){
    const dx=cos(angle),dy=sin(angle),curve=(rand()-.5)*3.5
    const col=palette[i%palette.length]
-   line([x,y,x+dx*len*.46+curve*dy,y+dy*len*.46-curve*dx,x+dx*len,y+dy*len],.72+rand()*.54,col,.69+rand()*.3)
+   const rear=!front&&x<-25&&y>9
+   if(rear&&i%2===0)return
+   if(rear)len*=.48
+   line([x,y,x+dx*len*.46+curve*dy,y+dy*len*.46-curve*dx,x+dx*len,y+dy*len],.86+rand()*.62,col,.46+rand()*.51)
   }
   for(let row=0;row<2;row++){
    const n=front?row?13:21:row?16:25
@@ -987,7 +990,11 @@ function portrait(part){
     const a=(front?2.92:2.02)+(front?3.55:3.94)*(j+rand()*.6)/n
     const rx=(front?45:49)-row*15+rand()*5,ry=(front?38:36)-row*12+rand()*4
     const x=(front?0:-9)+rx*cos(a),y=(front?9:2)+ry*sin(a)
-    quill(x,y,a+(rand()-.5)*.49,8+rand()*10,j+row*2)
+    const angle=a+(rand()-.5)*.49,len=8+rand()*10
+    // Keep placement independent of how much pigment each stroke uses.
+    const next=seed
+    quill(x,y,angle,len,j+row*2)
+    seed=next
    }
   }
   if(front){
@@ -1003,8 +1010,19 @@ function portrait(part){
    line([44,-5,51,0,61,3],.76,'#b26342')
    line([60,6,52,11,44,15,37,16],.8,'#b26342')
    dot(63,4,3.1)
-   for(let j=0;j<6;j++)quill(-33+j*9,19+rand()*5,1.98,7+rand()*4,j)
+   for(let j=0;j<4;j++)quill(-20+j*11,19+rand()*5,1.86,5+rand()*3,j)
   }
+ }
+ if(part!=='leg'&&part!=='seed'){
+  const dry=g.getImageData(0,0,480,480),d=dry.data
+  for(let j=0;j<d.length;j+=4){
+   if(d[j]>212)continue
+   const X=(j/4)%480,Y=Math.floor(j/1920)
+   if(X>275&&Y>215)continue
+   const pressure=.84+.15*sin(.25*X+.16*Y)
+   d[j+3]*=rand()<.21?rand()*.25:pressure
+  }
+  g.putImageData(dry,0,0)
  }
  return g.canvas
 }
